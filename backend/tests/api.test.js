@@ -19,6 +19,29 @@ test('Environment validation check', () => {
   assert.ok(Array.isArray(result.missing));
 });
 
+test('Production requires a JWT secret of at least 32 characters', () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalJwtSecret = process.env.JWT_SECRET;
+  const originalMongoUri = process.env.MONGO_URI;
+
+  process.env.NODE_ENV = 'production';
+  process.env.JWT_SECRET = 'short-secret';
+  process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/campus_tv_test';
+
+  try {
+    assert.throws(() => validateEnv(), /JWT_SECRET must be at least 32 characters/);
+    process.env.JWT_SECRET = 'a'.repeat(32);
+    assert.equal(validateEnv().valid, true);
+  } finally {
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+    if (originalJwtSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalJwtSecret;
+    if (originalMongoUri === undefined) delete process.env.MONGO_URI;
+    else process.env.MONGO_URI = originalMongoUri;
+  }
+});
+
 test('HTTP API integration test suite', async (t) => {
   const app = express();
   app.use(express.json());

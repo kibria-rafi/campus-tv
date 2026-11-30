@@ -8,6 +8,7 @@ function validateEnv() {
   const isProduction = process.env.NODE_ENV === 'production';
   const missing = [];
   const warnings = [];
+  const errors = [];
 
   // Critical for database and authentication
   if (!process.env.MONGO_URI) {
@@ -15,8 +16,13 @@ function validateEnv() {
   }
   if (!process.env.JWT_SECRET) {
     missing.push('JWT_SECRET (Secret key for JWT admin authentication)');
-  } else if (process.env.JWT_SECRET.length < 16) {
-    warnings.push('JWT_SECRET is short (< 16 characters). Use a stronger secret in production.');
+  } else if (process.env.JWT_SECRET.length < 32) {
+    const message = 'JWT_SECRET must be at least 32 characters in production.';
+    if (isProduction) {
+      errors.push(message);
+    } else {
+      warnings.push(`${message} Use a randomly generated secret.`);
+    }
   }
 
   // Recommended for seeding and YouTube
@@ -31,20 +37,22 @@ function validateEnv() {
     warnings.forEach((w) => console.warn(`[Config Warning] ⚠️  ${w}`));
   }
 
-  if (missing.length > 0) {
-    console.error('\n[Config Error] ❌ Missing required environment variables:');
+  if (missing.length > 0 || errors.length > 0) {
+    console.error('\n[Config Error] ❌ Invalid environment configuration:');
     missing.forEach((m) => console.error(`  - ${m}`));
+    errors.forEach((e) => console.error(`  - ${e}`));
     console.error('Please configure these in your .env file or host environment.\n');
 
     if (isProduction) {
-      throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+      throw new Error(`Invalid environment configuration: ${[...missing, ...errors].join(', ')}`);
     }
   }
 
   return {
-    valid: missing.length === 0,
+    valid: missing.length === 0 && errors.length === 0,
     missing,
     warnings,
+    errors,
   };
 }
 
