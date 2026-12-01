@@ -35,8 +35,11 @@ export default function BottomNav({ lang }) {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-brandBlack border-t-2 border-brandRed shadow-[0_-4px_20px_rgba(0,0,0,0.3)]">
-      <div className="grid grid-cols-4 h-16">
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-card/95 backdrop-blur-md border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.4)] pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="grid grid-cols-4 h-15 px-1.5 py-1 gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -46,24 +49,20 @@ export default function BottomNav({ lang }) {
               key={item.path}
               to={item.path}
               className={`
-                flex flex-col items-center justify-center gap-1
-                transition-all duration-200
+                flex flex-col items-center justify-center gap-0.5 rounded-xl
+                transition-colors duration-150
                 ${
                   active
-                    ? 'text-brandRed bg-brandRed/10'
-                    : 'text-white hover:text-brandRed hover:bg-white/5'
+                    ? 'text-brandRed bg-brandRed/10 font-bold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium'
                 }
               `}
             >
               <Icon
-                size={22}
-                strokeWidth={active ? 2.5 : 2}
-                className="transition-transform duration-200"
+                size={20}
+                strokeWidth={active ? 2.4 : 1.9}
               />
-              <span
-                className="text-[10px] font-semibold tracking-tight"
-                style={{ fontFamily: 'SolaimanLipi, sans-serif' }}
-              >
+              <span className="text-[11px] leading-tight tracking-tight truncate max-w-full px-1">
                 {item.label[lang]}
               </span>
             </Link>

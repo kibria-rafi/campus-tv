@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Award,
   Target,
@@ -9,7 +10,18 @@ import {
   CheckCircle,
   AlertCircle,
   ExternalLink,
+  Radio,
+  Newspaper,
+  Tv,
+  ArrowRight,
+  Globe,
 } from 'lucide-react';
+import {
+  FaYoutube,
+  FaFacebook,
+  FaInstagram,
+  FaTiktok,
+} from 'react-icons/fa';
 import Loader from '../components/ui/Loader';
 import { API_BASE } from '../config/api';
 
@@ -36,7 +48,7 @@ function Field({ label, error, children }) {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
+  'w-full rounded-lg border border-border bg-muted/40 focus:bg-background text-foreground px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
 
 function MapCard({ lang }) {
   const [embedFailed, setEmbedFailed] = useState(false);
@@ -151,115 +163,267 @@ export default function AboutUs({ lang }) {
 
   const aboutContent = {
     bn: {
+      eyebrow: 'শিক্ষার্থী-চালিত মিডিয়া প্ল্যাটফর্ম',
       title: 'ক্যাম্পাস টিভি সম্পর্কে',
-      description: `ক্যাম্পাস টিভি হলো একটি আধুনিক ডিজিটাল সংবাদ মাধ্যম যা শিক্ষার্থীদের জন্য সর্বশেষ ক্যাম্পাস সংবাদ, শিক্ষা সংক্রান্ত তথ্য, এবং বিশ্ববিদ্যালয়ের গুরুত্বপূর্ণ ইভেন্টগুলি সরবরাহ করে। আমরা প্রতিশ্রুতিবদ্ধ যে শিক্ষার্থীদের কাছে সঠিক, নির্ভরযোগ্য এবং সময়োপযোগী তথ্য পৌঁছে দিতে।
-
-আমাদের লক্ষ্য হলো শিক্ষার্থীদের মধ্যে একটি শক্তিশালী যোগাযোগ মাধ্যম তৈরি করা যা তাদের ক্যাম্পাস জীবন, শিক্ষাগত সুযোগ, এবং সামাজিক দায়বদ্ধতা সম্পর্কে সচেতন করে তুলবে।
-
-আমরা বিশ্বাস করি যে সংবাদ এবং তথ্য প্রচারের মাধ্যমে আমরা একটি শিক্ষিত এবং সচেতন প্রজন্ম গড়তে পারি যারা দেশ এবং সমাজের জন্য ইতিবাচক পরিবর্তন আনতে সক্ষম।`,
+      lead: 'ক্যাম্পাস টিভি হলো একটি শিক্ষার্থী-চালিত ডিজিটাল মিডিয়া প্ল্যাটফর্ম, যা ক্যাম্পাসের গল্প, সৃজনশীলতা এবং প্রাণবন্ত মুহূর্তগুলো তুলে ধরে। বিশেষ অনুষ্ঠান থেকে শুরু করে নানা আয়োজন—আমরা আজকের তরুণদের কণ্ঠস্বর, ভাবনা ও প্রতিভাকে সামনে নিয়ে আসি।',
+      studioTagline: 'যুক্ত থাকুন, অনুপ্রাণিত হোন।',
+      connectLabel: 'অফিশিয়াল চ্যানেলসমূহ',
+      pillars: [
+        {
+          icon: Tv,
+          title: 'লাইভ টিভি ও আর্কাইভ',
+          desc: 'ক্যাম্পাসের অনুষ্ঠান ও সরাসরি সম্প্রচার',
+        },
+        {
+          icon: Newspaper,
+          title: 'ক্যাম্পাস সংবাদ ও গল্প',
+          desc: 'শিক্ষার্থীদের খবর, ফিচার ও ইভেন্ট আপডেট',
+        },
+        {
+          icon: Radio,
+          title: 'বিশেষ অনুষ্ঠান ও রেডিও',
+          desc: 'তরুণদের প্রতিভা ও সৃজনশীল প্রোগ্রাম',
+        },
+      ],
       mission: 'আমাদের লক্ষ্য',
       missionText:
-        'শিক্ষার্থীদের সঠিক এবং নির্ভরযোগ্য তথ্য প্রদানের মাধ্যমে একটি সচেতন প্রজন্ম গড়ে তোলা।',
+        'শিক্ষার্থীদের সঠিক তথ্য ও সৃজনশীল গল্প তুলে ধরে একটি সচেতন প্রজন্ম গড়ে তোলা।',
       vision: 'আমাদের দৃষ্টিভঙ্গি',
       visionText:
-        'শিক্ষা ও সংবাদ মাধ্যমে একটি অগ্রণী ডিজিটাল প্ল্যাটফর্ম হিসেবে প্রতিষ্ঠিত হওয়া।',
+        'শিক্ষা ও তরুণদের কণ্ঠস্বর হিসেবে দেশের অন্যতম অগ্রণী ডিজিটাল মিডিয়া প্ল্যাটফর্ম হওয়া।',
       values: 'আমাদের মূল্যবোধ',
       valuesText:
-        'সততা, স্বচ্ছতা, নির্ভরযোগ্যতা এবং শিক্ষার্থীদের প্রতি দায়বদ্ধতা।',
+        'সততা, সৃজনশীলতা, স্বচ্ছতা এবং শিক্ষার্থীদের প্রতি দায়বদ্ধতা।',
     },
     en: {
+      eyebrow: 'Student-Driven Media Platform',
       title: 'About Campus TV',
-      description: `Campus TV is a modern digital news platform that delivers the latest campus news, educational information, and important university events to students. We are committed to providing accurate, reliable, and timely information to students.
-
-Our goal is to create a strong communication medium among students that will make them aware of their campus life, educational opportunities, and social responsibilities.
-
-We believe that through news and information dissemination, we can build an educated and conscious generation capable of bringing positive changes to the country and society.`,
+      lead: "Campus TV is a student-driven media platform that captures stories, creativity, and campus vibes. From exclusive programs to vibrant events, we spotlight the voice, vision, and talent of today's youth. Tune in, be inspired!",
+      studioTagline: 'Tune in, be inspired.',
+      connectLabel: 'Official Channels',
+      pillars: [
+        {
+          icon: Tv,
+          title: 'Live Broadcast & Archive',
+          desc: 'Live university coverage and on-demand streams',
+        },
+        {
+          icon: Newspaper,
+          title: 'Campus News & Stories',
+          desc: 'Student journalism, features, and event updates',
+        },
+        {
+          icon: Radio,
+          title: 'Exclusive Programs & Radio',
+          desc: 'Youth voices, creative shows, and campus vibes',
+        },
+      ],
       mission: 'Our Mission',
       missionText:
-        'To build a conscious generation by providing accurate and reliable information to students.',
+        'To empower students with reliable information and spotlight youth creativity.',
       vision: 'Our Vision',
       visionText:
-        'To establish ourselves as a leading digital platform in education and news media.',
+        'To stand as a leading student-led digital broadcast and news platform.',
       values: 'Our Values',
       valuesText:
-        'Honesty, transparency, reliability, and commitment to students.',
+        'Honesty, creativity, transparency, and commitment to students.',
     },
   };
 
+  const socialChannels = [
+    {
+      name: 'YouTube',
+      href: 'https://www.youtube.com/@CampusTVofficial',
+      icon: FaYoutube,
+      hoverCls: 'hover:text-red-400',
+    },
+    {
+      name: 'Facebook',
+      href: 'https://www.facebook.com/www.campustv.ac/',
+      icon: FaFacebook,
+      hoverCls: 'hover:text-blue-400',
+    },
+    {
+      name: 'Instagram',
+      href: 'https://www.instagram.com/campustv.ac',
+      icon: FaInstagram,
+      hoverCls: 'hover:text-pink-400',
+    },
+    {
+      name: 'TikTok',
+      href: 'https://www.tiktok.com/@campustv.ac',
+      icon: FaTiktok,
+      hoverCls: 'hover:text-white',
+    },
+  ];
+
   const content = aboutContent[lang] || aboutContent.bn;
+  const editorialCards = [
+    { num: '01', icon: Target, title: content.mission, text: content.missionText },
+    { num: '02', icon: Eye, title: content.vision, text: content.visionText },
+    { num: '03', icon: Award, title: content.values, text: content.valuesText },
+  ];
 
   return (
-    <div className="min-h-screen">
-      {/* About Header */}
-      <div className="relative overflow-hidden bg-red-100 border border-red-400 rounded-2xl p-6 md:p-8 shadow-xl hover:shadow-2xl transition-all duration-300 ring-1 ring-red-300/40 dark:bg-red-900/40 dark:border-red-700 dark:ring-red-500/30 text-foreground mb-12">
-        <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-400/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-6xl font-black text-center mb-6 uppercase italic tracking-tight">
-            {content.title}
-          </h1>
-          <div className="max-w-4xl mx-auto">
-            <p className="text-lg md:text-xl leading-relaxed whitespace-pre-line text-center md:text-left">
-              {content.description}
+    <div className="space-y-8 md:space-y-10">
+      {/* Editorial Split Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between gap-5">
+          <div className="space-y-3.5">
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-brandRed uppercase tracking-wider">
+              <span className="h-2 w-2 rounded-full bg-brandRed" />
+              {content.eyebrow}
+            </span>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+              {content.title}
+            </h1>
+            <p className="text-base md:text-lg leading-[1.8] text-muted-foreground">
+              {content.lead}
             </p>
           </div>
+
+          <div className="space-y-4 pt-4 border-t border-border">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-muted-foreground">
+              <a
+                href="https://campustv.ac"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-brandRed transition-colors font-medium"
+              >
+                <Globe size={14} className="text-brandRed" />
+                <span>campustv.ac</span>
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex items-center gap-1.5 hover:text-brandRed transition-colors font-medium"
+              >
+                <Mail size={14} className="text-brandRed" />
+                <span>{CONTACT_EMAIL}</span>
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/live"
+                className="inline-flex items-center gap-2 bg-brandRed hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+              >
+                <Tv size={15} />
+                <span>{lang === 'bn' ? 'লাইভ দেখুন' : 'Watch Live'}</span>
+              </Link>
+              <Link
+                to="/news"
+                className="inline-flex items-center gap-1.5 bg-muted/60 hover:bg-muted border border-border text-foreground px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <span>{lang === 'bn' ? 'সকল সংবাদ' : 'Browse News'}</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
+
+        {/* Compact Studio & Channels Card */}
+        <div className="lg:col-span-5 relative overflow-hidden bg-neutral-950 text-white border border-neutral-800 rounded-2xl p-6 flex flex-col gap-5">
+          <div className="absolute -top-16 -right-16 w-44 h-44 bg-brandRed/20 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative flex items-center justify-between gap-3">
+            <img
+              src="/logo.png"
+              alt="Campus TV"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="text-[11px] font-medium text-neutral-400">
+              {content.studioTagline}
+            </span>
+          </div>
+
+          <div className="relative divide-y divide-white/10 border-y border-white/10">
+            {content.pillars.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="py-3 flex items-center gap-3"
+                >
+                  <div className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-brandRed shrink-0">
+                    <Icon size={15} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-white leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-neutral-400 leading-snug">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="relative space-y-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+              {content.connectLabel}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {socialChannels.map((ch) => {
+                const Icon = ch.icon;
+                return (
+                  <a
+                    key={ch.name}
+                    href={ch.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition-colors ${ch.hoverCls}`}
+                  >
+                    <Icon size={14} />
+                    <span>{ch.name}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Mission, Vision, Values */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div className="bg-card border-2 border-border rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all hover:border-brandRed">
-          <div className="flex items-center gap-3 mb-4">
-            <Target
-              className="text-brandRed"
-              size={32}
-            />
-            <h3 className="text-xl font-black text-foreground uppercase">
-              {content.mission}
-            </h3>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            {content.missionText}
-          </p>
-        </div>
-
-        <div className="bg-card border-2 border-border rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all hover:border-brandRed">
-          <div className="flex items-center gap-3 mb-4">
-            <Eye
-              className="text-brandRed"
-              size={32}
-            />
-            <h3 className="text-xl font-black text-foreground uppercase">
-              {content.vision}
-            </h3>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            {content.visionText}
-          </p>
-        </div>
-
-        <div className="bg-card border-2 border-border rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all hover:border-brandRed">
-          <div className="flex items-center gap-3 mb-4">
-            <Award
-              className="text-brandRed"
-              size={32}
-            />
-            <h3 className="text-xl font-black text-foreground uppercase">
-              {content.values}
-            </h3>
-          </div>
-          <p className="text-muted-foreground leading-relaxed">
-            {content.valuesText}
-          </p>
-        </div>
-      </div>
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {editorialCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.num}
+              className="group bg-card border border-border rounded-xl p-5 shadow-xs hover:border-brandRed/40 hover:shadow-md transition-all flex flex-col"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold tracking-widest text-brandRed">
+                  {card.num}
+                </span>
+                <Icon
+                  size={17}
+                  className="text-muted-foreground group-hover:text-brandRed transition-colors"
+                />
+              </div>
+              <h3 className="text-base font-bold text-foreground mb-1.5">
+                {card.title}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {card.text}
+              </p>
+              <div className="mt-auto pt-4">
+                <div className="h-0.5 w-8 bg-brandRed/35 group-hover:w-14 group-hover:bg-brandRed transition-all duration-300 rounded-full" />
+              </div>
+            </div>
+          );
+        })}
+      </section>
 
       {/* Contact Section */}
-      <div className="mb-16">
-        <div className="mb-10 border-l-8 border-brandRed pl-4">
-          <h2 className="text-3xl md:text-4xl font-black text-foreground uppercase italic">
+      <div className="pb-2">
+        <div className="mb-6 border-l-4 border-brandRed pl-3.5">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
             {lang === 'bn' ? 'যোগাযোগ করুন' : 'Contact Us'}
           </h2>
-          <p className="text-sm text-muted-foreground mt-1 font-medium">
+          <p className="text-sm text-muted-foreground mt-1">
             {lang === 'bn'
               ? 'আপনার মতামত, প্রশ্ন বা টিপস পাঠান।'
               : 'Send us your feedback, questions, or tips.'}
@@ -292,8 +456,8 @@ We believe that through news and information dissemination, we can build an educ
 
         <div className="grid md:grid-cols-2 gap-8 items-start">
           {/* Contact Form */}
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-            <h3 className="text-lg font-black text-foreground mb-5 uppercase italic tracking-tight">
+          <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+            <h3 className="text-lg font-bold text-foreground mb-5">
               {lang === 'bn' ? 'বার্তা পাঠান' : 'Send a Message'}
             </h3>
 
@@ -390,7 +554,7 @@ We believe that through news and information dissemination, we can build an educ
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 bg-brandRed text-white px-5 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isLoading ? <Loader size="sm" /> : <Send size={16} />}
                 {lang === 'bn' ? 'বার্তা পাঠান' : 'Send Message'}
@@ -401,8 +565,8 @@ We believe that through news and information dissemination, we can build an educ
           {/* Contact Info & Map */}
           <div className="flex flex-col gap-6">
             {/* Contact info card */}
-            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col gap-5">
-              <h3 className="text-lg font-black text-foreground uppercase italic tracking-tight">
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col gap-5">
+              <h3 className="text-lg font-bold text-foreground">
                 {lang === 'bn' ? 'যোগাযোগের তথ্য' : 'Contact Info'}
               </h3>
 

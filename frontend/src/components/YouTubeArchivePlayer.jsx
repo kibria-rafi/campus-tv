@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Tv, RefreshCw } from 'lucide-react';
 import { apiPath } from '../config/api';
 import Loader from './ui/Loader';
 
@@ -83,7 +84,7 @@ export default function YouTubeArchivePlayer() {
 
   if (status === 'loading') {
     return (
-      <div className="flex items-center justify-center aspect-video bg-muted rounded-xl p-4">
+      <div className="flex items-center justify-center aspect-video bg-neutral-950 p-4">
         <Loader
           size="md"
           className="text-brandRed"
@@ -94,17 +95,26 @@ export default function YouTubeArchivePlayer() {
 
   if (status === 'error') {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 aspect-video bg-muted rounded-xl text-destructive text-sm p-4 text-center">
-        <span>Could not load archive videos.</span>
-        {errorMsg ? (
-          <span className="text-xs text-muted-foreground break-words max-w-full">
-            {errorMsg}
-          </span>
-        ) : null}
+      <div
+        className="flex flex-col items-center justify-center gap-2.5 aspect-video bg-neutral-950 text-neutral-300 p-5 text-center"
+        title={errorMsg || undefined}
+      >
+        <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400">
+          <Tv size={18} />
+        </div>
+        <div className="space-y-0.5">
+          <p className="text-xs sm:text-sm font-medium text-neutral-200">
+            Broadcast archive unavailable
+          </p>
+          <p className="text-[11px] text-neutral-500">
+            Unable to reach stream server right now
+          </p>
+        </div>
         <button
           onClick={handleRetry}
-          className="px-4 py-2 bg-secondary text-secondary-foreground hover:opacity-80 rounded-lg text-sm transition"
+          className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/15 border border-white/10 text-neutral-200 rounded-md text-xs font-medium transition-colors"
         >
+          <RefreshCw size={12} />
           Retry
         </button>
       </div>
@@ -119,7 +129,7 @@ export default function YouTubeArchivePlayer() {
     (playlistParam ? `&playlist=${playlistParam}` : '');
 
   return (
-    <div className="aspect-video w-full rounded-xl overflow-hidden">
+    <div className="aspect-video w-full overflow-hidden">
       <iframe
         src={embedUrl}
         title="Campus TV Archive"
