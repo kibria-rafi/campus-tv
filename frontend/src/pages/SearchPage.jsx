@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Newspaper, SearchX, RefreshCw, Calendar } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import { getCategoryLabel, formatDate } from '../utils/categories';
 
 function Highlight({ text, query }) {
   if (!query || !text) return <>{text}</>;
@@ -78,18 +79,10 @@ export default function SearchPage({ lang }) {
     runSearch();
   }, [runSearch]);
 
-  const formatDate = (dateString) => {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString(
-      lang === 'bn' ? 'bn-BD' : 'en-US',
-      { day: 'numeric', month: 'short', year: 'numeric' }
-    );
-  };
-
   return (
-    <div className="space-y-8">
-      <div className="border-l-8 border-brandRed pl-4 py-2">
-        <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase italic">
+    <div className="space-y-6">
+      <div className="border-l-4 border-brandRed pl-3.5 py-0.5">
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground">
           {lang === 'bn' ? 'অনুসন্ধান ফলাফল' : 'Search Results'}
         </h1>
         {query && !loading && !error && (
@@ -164,27 +157,27 @@ export default function SearchPage({ lang }) {
                 item.snippet?.en ||
                 item.snippet?.bn ||
                 '';
-              const category = item.category?.[lang] || item.category?.en || '';
+              const category = getCategoryLabel(item.category, lang);
 
               return (
                 <Link
                   key={String(item.id)}
                   to={`/news/${item.id}`}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card hover:border-brandRed hover:shadow-lg transition-all duration-200"
+                  className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
                 >
                   {item.image && (
-                    <div className="relative overflow-hidden shrink-0">
+                    <div className="relative overflow-hidden shrink-0 aspect-16/10 bg-muted">
                       <img
                         src={item.image}
                         alt={title}
                         loading="lazy"
-                        className="w-full h-40 object-cover group-hover:brightness-90 transition duration-300"
+                        className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
                         onError={(e) => {
                           e.currentTarget.src = '/logo.png';
                         }}
                       />
                       {category && (
-                        <span className="absolute top-2 left-2 bg-brandRed text-white text-xs font-bold uppercase px-2 py-0.5 rounded-full">
+                        <span className="absolute top-3 left-3 bg-brandRed text-white text-xs font-bold px-2.5 py-0.5 rounded-md shadow-sm">
                           {category}
                         </span>
                       )}
@@ -221,7 +214,7 @@ export default function SearchPage({ lang }) {
                           size={12}
                           className="text-brandRed"
                         />
-                        {formatDate(item.createdAt)}
+                        {formatDate(item.createdAt, lang)}
                       </div>
                     )}
                   </div>

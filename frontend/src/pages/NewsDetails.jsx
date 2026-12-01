@@ -16,18 +16,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { API_BASE } from '../config/api';
 import Loader from '../components/ui/Loader';
 import { pickLang, stripHtml } from '../utils/lang';
-
-const CATEGORY_LABELS = {
-  Features: { bn: 'ফিচার', en: 'Features' },
-  Culture: { bn: 'সংস্কৃতি', en: 'Culture' },
-  Education: { bn: 'শিক্ষা', en: 'Education' },
-  'Amar Campus': { bn: 'আমার ক্যাম্পাস', en: 'Amar Campus' },
-  Opinion: { bn: 'অপিনিয়ন', en: 'Opinion' },
-  Campus: { bn: 'ক্যাম্পাস', en: 'Campus' },
-  Admission: { bn: 'ভর্তি', en: 'Admission' },
-  Career: { bn: 'ক্যারিয়ার', en: 'Career' },
-  Event: { bn: 'ইভেন্ট', en: 'Event' },
-};
+import { CATEGORY_LABELS, getCategoryLabel } from '../utils/categories';
 
 /** Reusable card used in both Related and Latest sidebar sections. */
 function SidebarNewsCard({
@@ -82,6 +71,7 @@ export default function NewsDetails({ lang }) {
   });
   const [loading, setLoading] = useState(true);
   const [fontSize, setFontSize] = useState(18);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const fetchSingleNews = async () => {
@@ -158,14 +148,14 @@ export default function NewsDetails({ lang }) {
   if (!news) {
     return (
       <div className="text-center py-20">
-        <h2 className="text-2xl font-bold text-muted-foreground mb-4 uppercase italic">
+        <h2 className="text-2xl font-bold text-muted-foreground mb-4">
           {lang === 'bn'
             ? 'দুঃখিত, খবরটি পাওয়া যায়নি!'
             : 'Sorry, news not found!'}
         </h2>
         <button
           onClick={() => navigate('/')}
-          className="bg-brandRed text-white px-6 py-2 rounded-full font-bold shadow-lg hover:bg-black transition-all"
+          className="bg-brandRed text-white px-6 py-2.5 rounded-lg font-bold shadow-sm hover:bg-red-700 transition-colors"
         >
           {lang === 'bn' ? 'হোমপেজে ফিরে যান' : 'Back to Home'}
         </button>
@@ -218,9 +208,14 @@ export default function NewsDetails({ lang }) {
     );
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    alert(lang === 'bn' ? 'লিঙ্ক কপি হয়েছে!' : 'Link copied!');
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
   };
 
   const shareOnWhatsApp = () => {
@@ -251,85 +246,96 @@ export default function NewsDetails({ lang }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto mt-6 mb-10 px-4">
-      <div className="bg-muted p-2 border-b border-border rounded-t-xl mb-4">
+    <div className="max-w-7xl mx-auto mt-2 mb-10">
+      <div className="mb-4">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-muted-foreground hover:text-brandRed font-bold transition px-2 py-1"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-brandRed font-semibold transition-colors px-3 py-1.5 rounded-lg border border-border bg-card shadow-xs"
         >
-          <ArrowLeft size={18} /> {lang === 'bn' ? 'ফিরে যান' : 'Back'}
+          <ArrowLeft size={16} /> {lang === 'bn' ? 'ফিরে যান' : 'Back'}
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <div className="bg-card text-card-foreground shadow-2xl rounded-xl overflow-hidden border border-border">
-            <div className="p-6 md:p-10">
-              <div className="flex flex-wrap gap-6 mb-6 text-sm text-muted-foreground font-semibold border-b border-border pb-4">
-                <div className="flex items-center gap-2">
+          <div className="bg-card text-card-foreground shadow-sm rounded-xl overflow-hidden border border-border">
+            <div className="p-5 md:p-8">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-5 text-xs sm:text-sm text-muted-foreground font-medium border-b border-border pb-4">
+                <div className="flex items-center gap-1.5">
                   <Calendar
-                    size={16}
+                    size={15}
                     className="text-brandRed"
                   />
                   <span>{formattedDate}</span>
                 </div>
-                <div className="flex items-center gap-2 border-l pl-6 border-border">
+                <div className="flex items-center gap-1.5 sm:border-l sm:pl-5 border-border">
                   <Clock
-                    size={16}
+                    size={15}
                     className="text-brandRed"
                   />
                   <span>{formattedTime}</span>
                 </div>
                 {news.videoUrl && (
-                  <div className="flex items-center gap-2 border-l pl-6 border-border text-primary">
-                    <PlayCircle size={16} />
-                    <span className="uppercase text-[10px] font-black tracking-widest">
+                  <div className="flex items-center gap-1.5 sm:border-l sm:pl-5 border-border text-primary">
+                    <PlayCircle size={15} />
+                    <span className="uppercase text-[11px] font-bold tracking-wider">
                       {news.isLive ? 'Live Stream' : 'Video Content'}
                     </span>
                   </div>
                 )}
               </div>
 
-              <h1 className="text-xl md:text-3xl font-black text-foreground mb-6 leading-tight">
+              {news.category && (
+                <span className="inline-block bg-brandRed/10 text-brandRed border border-brandRed/25 px-2.5 py-0.5 rounded-md text-xs font-bold mb-3">
+                  {getCategoryLabel(news.category, lang)}
+                </span>
+              )}
+
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-4 leading-snug">
                 {pickLang(news.title, lang)}
               </h1>
 
               {pickLang(news.subtitle, lang) && (
-                <h2 className="text-base md:text-lg font-semibold text-muted-foreground mb-8 leading-relaxed italic">
+                <h2 className="text-base md:text-lg font-medium text-muted-foreground mb-6 leading-relaxed">
                   {pickLang(news.subtitle, lang)}
                 </h2>
               )}
 
-              <div className="flex items-center gap-3 mb-8 pb-6 border-b border-border">
-                <span className="text-sm font-bold text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2.5 mb-6 pb-5 border-b border-border">
+                <span className="text-xs sm:text-sm font-semibold text-muted-foreground mr-1">
                   {lang === 'bn' ? 'শেয়ার করুন:' : 'Share:'}
                 </span>
                 <button
                   onClick={shareOnFacebook}
-                  className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-semibold text-sm"
+                  className="h-9 inline-flex items-center gap-2 bg-[#1877F2] text-white px-3.5 rounded-lg hover:opacity-90 transition font-semibold text-xs sm:text-sm"
                   aria-label="Share on Facebook"
                 >
-                  <Facebook size={16} />
+                  <Facebook size={15} />
                   <span className="hidden sm:inline">Facebook</span>
                 </button>
                 <button
                   onClick={shareOnWhatsApp}
-                  className="flex items-center gap-2 bg-[#25D366] text-white px-4 py-2 rounded-lg hover:bg-[#128C7E] transition font-semibold text-sm"
+                  className="h-9 inline-flex items-center gap-2 bg-[#25D366] text-white px-3.5 rounded-lg hover:opacity-90 transition font-semibold text-xs sm:text-sm"
                   aria-label="Share on WhatsApp"
                 >
-                  <FaWhatsapp size={16} />
+                  <FaWhatsapp size={15} />
                   <span className="hidden sm:inline">WhatsApp</span>
                 </button>
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold text-sm"
+                  className="h-9 inline-flex items-center gap-2 bg-muted text-foreground border border-border hover:border-brandRed hover:text-brandRed px-3.5 rounded-lg transition font-semibold text-xs sm:text-sm"
                   aria-label="Share"
                 >
-                  <Share2 size={16} />
+                  <Share2 size={15} />
                   <span className="hidden sm:inline">
                     {lang === 'bn' ? 'শেয়ার' : 'Share'}
                   </span>
                 </button>
+                {copied && (
+                  <span className="text-xs font-semibold text-green-600 dark:text-green-400">
+                    {lang === 'bn' ? 'লিঙ্ক কপি হয়েছে!' : 'Link copied!'}
+                  </span>
+                )}
               </div>
 
               <div className="mb-8">
@@ -439,17 +445,18 @@ export default function NewsDetails({ lang }) {
         </div>
 
         <div className="lg:col-span-1">
-          <div className="sticky top-24">
-            <div className="bg-card text-card-foreground shadow-xl rounded-xl overflow-hidden border border-border">
+          <div className="sticky top-20">
+            <div className="bg-card text-card-foreground shadow-sm rounded-xl overflow-hidden border border-border">
               {/* Related News section */}
               {sidebarData.related.length > 0 && (
                 <div>
-                  <div className="bg-brandRed text-white p-4">
-                    <h2 className="text-xl font-black uppercase italic">
+                  <div className="bg-muted border-b border-border px-4 py-3 flex items-center gap-2">
+                    <span className="h-4 w-1 bg-brandRed rounded-full shrink-0" />
+                    <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">
                       {lang === 'bn' ? 'সম্পর্কিত সংবাদ' : 'Related News'}
                     </h2>
                   </div>
-                  <div className="divide-y divide-border max-h-[70vh] overflow-y-auto pr-2">
+                  <div className="divide-y divide-border max-h-[60vh] overflow-y-auto custom-scrollbar">
                     {sidebarData.related.map((item) => (
                       <SidebarNewsCard
                         key={item._id}
@@ -465,12 +472,13 @@ export default function NewsDetails({ lang }) {
 
               {/* Latest News section */}
               <div>
-                <div className="bg-brandRed text-white p-4">
-                  <h2 className="text-xl font-black uppercase italic">
+                <div className="bg-muted border-y border-border first:border-t-0 px-4 py-3 flex items-center gap-2">
+                  <span className="h-4 w-1 bg-brandRed rounded-full shrink-0" />
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-foreground">
                     {lang === 'bn' ? 'সর্বশেষ সংবাদ' : 'Latest News'}
                   </h2>
                 </div>
-                <div className="divide-y divide-border max-h-[70vh] overflow-y-auto pr-2">
+                <div className="divide-y divide-border max-h-[60vh] overflow-y-auto custom-scrollbar">
                   {sidebarData.latest.length > 0 ? (
                     sidebarData.latest.map((item) => (
                       <SidebarNewsCard

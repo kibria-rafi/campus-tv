@@ -79,46 +79,44 @@ export default function LivePlayer({
 
   return (
     <div
-      className={`w-full ${outerWidth} mx-auto bg-card rounded-xl shadow-2xl overflow-hidden`}
+      className={`w-full ${outerWidth} mx-auto bg-card border border-border rounded-xl shadow-sm overflow-hidden`}
     >
       {/* ── Header ─────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-3 px-5 py-3 bg-muted border-b border-border">
-        <span className="relative flex h-3 w-3 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-4 min-h-11 py-2 bg-muted/40 border-b border-border">
+        <span className="relative flex h-2 w-2 shrink-0">
+          {mode === 'live' && (
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+          )}
           <span
-            className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-              mode === 'live' ? 'bg-red-500' : 'bg-yellow-500'
-            }`}
-          />
-          <span
-            className={`relative inline-flex rounded-full h-3 w-3 ${
-              mode === 'live' ? 'bg-red-600' : 'bg-yellow-500'
+            className={`relative inline-flex rounded-full h-2 w-2 ${
+              mode === 'live' ? 'bg-red-600' : 'bg-amber-500'
             }`}
           />
         </span>
 
-        <h2 className="text-foreground font-bold text-lg tracking-wide uppercase">
+        <h2 className="text-foreground font-semibold text-xs sm:text-sm tracking-wide">
           {title}
         </h2>
 
         {mode === 'archive' && (
           <span
-            className="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 text-xs font-semibold border border-yellow-500/40"
+            className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-medium border border-border"
             title={fallbackReason || undefined}
           >
-            Archive Mode
+            Archive
           </span>
         )}
 
         {mode === 'live' && streamPhase === 'backup' && (
-          <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-xs font-semibold border border-orange-500/40">
-            Backup Stream
+          <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-medium border border-border">
+            Backup
           </span>
         )}
 
         {mode === 'archive' && (
           <button
             onClick={handleTryLiveAgain}
-            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 text-white text-xs font-semibold transition-colors shadow-sm"
+            className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-card hover:border-brandRed hover:text-brandRed text-foreground text-[11px] sm:text-xs font-medium transition-colors shrink-0"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -137,9 +135,9 @@ export default function LivePlayer({
         )}
       </div>
 
-      <div className="p-3">
+      <div className="bg-black">
         {loading ? (
-          <div className="aspect-video w-full rounded-xl bg-muted flex items-center justify-center">
+          <div className="aspect-video w-full bg-muted flex items-center justify-center">
             <Loader
               size="md"
               className="text-brandRed"
@@ -148,7 +146,7 @@ export default function LivePlayer({
         ) : mode === 'live' ? (
           <Suspense
             fallback={
-              <div className="aspect-video w-full rounded-xl bg-muted flex items-center justify-center">
+              <div className="aspect-video w-full bg-muted flex items-center justify-center">
                 <Loader
                   size="md"
                   className="text-brandRed"
@@ -164,9 +162,7 @@ export default function LivePlayer({
             />
           </Suspense>
         ) : (
-          <>
-            <YouTubeArchivePlayer />
-          </>
+          <YouTubeArchivePlayer />
         )}
       </div>
     </div>

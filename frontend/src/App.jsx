@@ -93,7 +93,7 @@ function App() {
             <Route
               path="*"
               element={
-                <main className="container mx-auto px-4 py-6 pb-20 md:pb-6 grow">
+                <main className="container mx-auto px-4 py-4 md:py-6 pb-8 grow">
                   <Routes>
                     <Route
                       path="/"

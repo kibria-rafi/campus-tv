@@ -33,7 +33,7 @@ function Field({ label, error, children }) {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-border bg-background text-foreground px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
+  'w-full rounded-lg border border-border bg-muted/40 focus:bg-background text-foreground px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
 
 function MapCard({ lang }) {
   const [embedFailed, setEmbedFailed] = useState(false);
@@ -148,12 +148,12 @@ export default function Contact({ lang }) {
   const isLoading = status === 'loading';
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10">
-      <div className="mb-10 border-l-8 border-brandRed pl-4">
-        <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase italic">
+    <div className="max-w-5xl mx-auto py-4">
+      <div className="mb-8 border-l-4 border-brandRed pl-3.5 py-0.5">
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground">
           {lang === 'bn' ? 'যোগাযোগ করুন' : 'Contact Us'}
         </h1>
-        <p className="text-sm text-muted-foreground mt-1 font-medium">
+        <p className="text-sm text-muted-foreground mt-1">
           {lang === 'bn'
             ? 'আপনার মতামত, প্রশ্ন বা টিপস পাঠান।'
             : 'Send us your feedback, questions, or tips.'}
@@ -185,8 +185,8 @@ export default function Contact({ lang }) {
       )}
 
       <div className="grid md:grid-cols-2 gap-8 items-start">
-        <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-          <h2 className="text-lg font-black text-foreground mb-5 uppercase italic tracking-tight">
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-foreground mb-5">
             {lang === 'bn' ? 'বার্তা পাঠান' : 'Send a Message'}
           </h2>
 
@@ -281,7 +281,7 @@ export default function Contact({ lang }) {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center justify-center gap-2 bg-brandRed text-white px-5 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isLoading ? <Loader size="sm" /> : <Send size={16} />}
               {lang === 'bn' ? 'বার্তা পাঠান' : 'Send Message'}
@@ -291,8 +291,8 @@ export default function Contact({ lang }) {
 
         <div className="flex flex-col gap-6">
           {/* Contact info card */}
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col gap-5">
-            <h2 className="text-lg font-black text-foreground uppercase italic tracking-tight">
+          <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col gap-5">
+            <h2 className="text-lg font-bold text-foreground">
               {lang === 'bn' ? 'যোগাযোগের তথ্য' : 'Contact Info'}
             </h2>
 

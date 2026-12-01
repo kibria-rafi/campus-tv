@@ -213,13 +213,13 @@ export default function VideoArchive({ lang }) {
 
   if (loading && items.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-10">
-        <div className="mb-8">
+      <div className="space-y-6">
+        <div>
           <div className="h-8 bg-muted rounded w-52 animate-pulse" />
           <div className="h-4 bg-muted rounded w-72 mt-2 animate-pulse" />
         </div>
         {/* Featured skeleton */}
-        <div className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse mb-10">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse">
           <div className="aspect-video md:aspect-16/6 bg-muted" />
         </div>
         {/* Grid skeleton */}
@@ -234,7 +234,7 @@ export default function VideoArchive({ lang }) {
 
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col items-center justify-center min-h-100 gap-5">
+      <div className="py-10 flex flex-col items-center justify-center min-h-100 gap-5">
         <AlertCircle
           size={56}
           className="text-brandRed"
@@ -258,7 +258,7 @@ export default function VideoArchive({ lang }) {
 
   if (!loading && items.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col items-center justify-center min-h-100 gap-4">
+      <div className="py-10 flex flex-col items-center justify-center min-h-100 gap-4">
         <Film
           size={56}
           className="text-muted-foreground"
@@ -279,12 +279,12 @@ export default function VideoArchive({ lang }) {
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 py-10">
-        <div className="mb-8 border-l-8 border-brandRed pl-4">
-          <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase italic">
+      <div className="space-y-6">
+        <div className="border-l-4 border-brandRed pl-3.5 py-0.5">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
             {lang === 'bn' ? 'ভিডিও আর্কাইভ' : 'Video Archive'}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1 font-medium">
+          <p className="text-sm text-muted-foreground mt-1">
             {lang === 'bn'
               ? 'Campus TV Official-এর সর্বশেষ ভিডিওসমূহ'
               : 'Latest uploads from Campus TV Official'}

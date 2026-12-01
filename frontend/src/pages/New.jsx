@@ -4,40 +4,22 @@ import { Calendar, Newspaper } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import { translations } from '../data';
 import { pickLang } from '../utils/lang';
-
-const CATEGORIES = [
-  'Features',
-  'Culture',
-  'Education',
-  'Amar Campus',
-  'Opinion',
-  'Campus',
-  'Admission',
-  'Career',
-  'Event',
-];
-
-const CATEGORY_LABELS = {
-  Features: { bn: 'ফিচার', en: 'Features' },
-  Culture: { bn: 'সংস্কৃতি', en: 'Culture' },
-  Education: { bn: 'শিক্ষা', en: 'Education' },
-  'Amar Campus': { bn: 'আমার ক্যাম্পাস', en: 'Amar Campus' },
-  Opinion: { bn: 'অপিনিয়ন', en: 'Opinion' },
-  Campus: { bn: 'ক্যাম্পাস', en: 'Campus' },
-  Admission: { bn: 'ভর্তি', en: 'Admission' },
-  Career: { bn: 'ক্যারিয়ার', en: 'Career' },
-  Event: { bn: 'ইভেন্ট', en: 'Event' },
-};
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  getCategoryLabel,
+  formatDate,
+} from '../utils/categories';
 
 function NewsCardSkeleton() {
   return (
-    <div className="group flex flex-col overflow-hidden rounded-lg shadow-md bg-card border border-border animate-pulse">
-      <div className="w-full h-48 bg-muted"></div>
+    <div className="group flex flex-col overflow-hidden rounded-xl shadow-sm bg-card border border-border animate-pulse">
+      <div className="w-full aspect-16/10 bg-muted" />
       <div className="p-4 flex flex-col gap-2">
-        <div className="h-4 bg-muted rounded w-1/4"></div>
-        <div className="h-5 bg-muted rounded w-full"></div>
-        <div className="h-4 bg-muted rounded w-3/4"></div>
-        <div className="h-3 bg-muted rounded w-1/3 mt-2"></div>
+        <div className="h-3 bg-muted rounded w-1/4" />
+        <div className="h-5 bg-muted rounded w-full" />
+        <div className="h-4 bg-muted rounded w-3/4" />
+        <div className="h-3 bg-muted rounded w-1/3 mt-2" />
       </div>
     </div>
   );
@@ -131,54 +113,47 @@ export default function New({ lang }) {
     e.target.src = '/logo.png';
   };
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
-
   return (
     <div className="space-y-6">
-      <div className="border-l-8 border-brandRed pl-4 py-2">
-        <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase italic">
-          {lang === 'bn' ? 'সকল সংবাদ' : 'All News'}
+      <div className="border-l-4 border-brandRed pl-3.5 py-0.5">
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+          {t.allNews}
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {lang === 'bn'
-            ? `মোট ${newsList.length} টি সংবাদ পাওয়া গেছে`
-            : `${newsList.length} news articles found`}
-        </p>
+        {!loading && (
+          <p className="text-sm text-muted-foreground mt-1">
+            {lang === 'bn'
+              ? `${newsList.length.toLocaleString('bn-BD')}টি সংবাদ প্রদর্শিত হচ্ছে`
+              : `Showing ${newsList.length} news articles`}
+          </p>
+        )}
       </div>
 
       {/* Category Filter Buttons */}
-      <section className="mt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-foreground mr-2">
-            {lang === 'bn' ? 'বিভাগ:' : 'Categories:'}
+      <section>
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="text-sm font-bold text-muted-foreground mr-1 shrink-0">
+            {t.categories}
           </span>
           <button
             onClick={() => {
               setSelectedCategory(null);
             }}
-            className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${
+            className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
               selectedCategory === null
-                ? 'bg-brandRed text-white shadow-lg'
-                : 'bg-card border border-border text-foreground hover:border-brandRed'
+                ? 'bg-brandRed text-white shadow-sm'
+                : 'bg-card border border-border text-foreground hover:border-brandRed hover:text-brandRed'
             }`}
           >
-            {lang === 'bn' ? 'সব সংবাদ' : 'All News'}
+            {t.allNews}
           </button>
           {CATEGORIES.map((category) => (
             <button
               key={category}
               onClick={() => handleCategoryClick(category)}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${
+              className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
                 selectedCategory === category
-                  ? 'bg-brandRed text-white shadow-lg'
-                  : 'bg-card border border-border text-foreground hover:border-brandRed'
+                  ? 'bg-brandRed text-white shadow-sm'
+                  : 'bg-card border border-border text-foreground hover:border-brandRed hover:text-brandRed'
               }`}
             >
               {CATEGORY_LABELS[category][lang]}
@@ -188,7 +163,7 @@ export default function New({ lang }) {
       </section>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[...Array(9)].map((_, index) => (
             <NewsCardSkeleton key={index} />
           ))}
@@ -197,45 +172,45 @@ export default function New({ lang }) {
         <EmptyState lang={lang} />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {newsList.map((news) => (
               <Link
                 key={news._id}
                 to={`/news/${news._id}`}
-                className="group flex flex-col overflow-hidden rounded-lg shadow-md bg-card border border-border hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                className="group flex flex-col overflow-hidden rounded-xl shadow-sm bg-card border border-border hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
               >
-                <div className="overflow-hidden shrink-0 relative">
+                <div className="overflow-hidden shrink-0 relative aspect-16/10 bg-muted">
                   <img
                     src={news.image || '/logo.png'}
                     loading="lazy"
-                    className="w-full h-48 object-cover group-hover:brightness-90 group-hover:scale-110 transition duration-500"
+                    className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
                     alt={pickLang(news.title, lang)}
                     onError={handleImageError}
                   />
                   {news.category && (
-                    <span className="absolute top-3 left-3 bg-brandRed text-white px-3 py-1 text-xs font-bold uppercase rounded-full shadow-lg">
-                      {pickLang(news.category, lang)}
+                    <span className="absolute top-3 left-3 bg-brandRed text-white px-2.5 py-0.5 text-xs font-bold rounded-md shadow-sm">
+                      {getCategoryLabel(news.category, lang)}
                     </span>
                   )}
                 </div>
 
                 <div className="p-4 flex flex-col flex-1">
-                  <h3 className="font-bold text-base leading-snug line-clamp-2 text-foreground group-hover:text-brandRed transition-colors duration-200 mb-2">
+                  <h3 className="font-bold text-base leading-snug line-clamp-2 text-foreground group-hover:text-brandRed transition-colors duration-200 mb-1.5">
                     {pickLang(news.title, lang)}
                   </h3>
 
                   {pickLang(news.subtitle, lang) && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3 italic">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                       {pickLang(news.subtitle, lang)}
                     </p>
                   )}
 
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-auto pt-2 border-t border-border">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border">
                     <Calendar
-                      size={14}
-                      className="text-brandRed"
+                      size={13}
+                      className="text-brandRed shrink-0"
                     />
-                    <span>{formatDate(news.createdAt)}</span>
+                    <span>{formatDate(news.createdAt, lang)}</span>
                   </div>
                 </div>
               </Link>
@@ -247,9 +222,13 @@ export default function New({ lang }) {
               <button
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="px-8 py-3 bg-brandRed text-white font-bold rounded-md hover:bg-red-700 transition-all duration-300 hover:shadow-lg transform hover:scale-105 uppercase text-sm disabled:opacity-50"
+                className="px-7 py-2.5 bg-brandRed text-white font-bold rounded-lg hover:bg-red-700 transition-all duration-200 shadow-sm hover:shadow-md text-sm disabled:opacity-50"
               >
-                {loadingMore ? 'Loading...' : t.seeMore}
+                {loadingMore
+                  ? lang === 'bn'
+                    ? 'লোড হচ্ছে...'
+                    : 'Loading...'
+                  : t.seeMore}
               </button>
             </div>
           )}

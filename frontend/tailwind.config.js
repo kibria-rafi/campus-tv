@@ -29,7 +29,16 @@ export default {
         'destructive-foreground': 'hsl(var(--destructive-foreground))',
       },
       fontFamily: {
-        sans: ['SolaimanLipi', 'sans-serif'],
+        sans: [
+          'SolaimanLipi',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
       },
     },
   },

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { PlayCircle, X, AlertCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PlayCircle, X, AlertCircle, ArrowRight } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import Loader from './ui/Loader';
+import { formatDate } from '../utils/categories';
 
 function VideoModal({ video, onClose }) {
   useEffect(() => {
@@ -112,35 +114,46 @@ export default function VideoSidebar({ lang }) {
 
   return (
     <>
-      <div className="bg-card border border-border rounded-xl shadow-lg flex flex-col h-full overflow-hidden">
-        {/* Panel header */}
-        <div className="flex items-center gap-2 px-4 py-3 bg-muted border-b border-border shrink-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="w-4 h-4 text-brandRed shrink-0"
+      <div className="bg-card border border-border rounded-xl shadow-sm flex flex-col h-full overflow-hidden">
+        {/* Panel header — matches LivePlayer header height */}
+        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 min-h-11 py-2 bg-muted/50 border-b border-border shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="w-4 h-4 text-brandRed shrink-0"
+            >
+              <path d="M4.5 5.25v13.5c0 1.035.84 1.875 1.875 1.875h11.25c1.035 0 1.875-.84 1.875-1.875V5.25c0-1.035-.84-1.875-1.875-1.875H6.375c-1.035 0-1.875.84-1.875 1.875zM8.25 9.75A.75.75 0 019 9h6a.75.75 0 010 1.5H9a.75.75 0 01-.75-.75zM9 12a.75.75 0 000 1.5h3a.75.75 0 000-1.5H9z" />
+            </svg>
+            <h2 className="font-bold uppercase text-foreground text-xs sm:text-sm tracking-wide truncate">
+              {lang === 'bn' ? 'সর্বশেষ ভিডিও' : 'Latest Videos'}
+            </h2>
+          </div>
+          <Link
+            to="/video"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brandRed hover:underline shrink-0"
           >
-            <path d="M4.5 5.25v13.5c0 1.035.84 1.875 1.875 1.875h11.25c1.035 0 1.875-.84 1.875-1.875V5.25c0-1.035-.84-1.875-1.875-1.875H6.375c-1.035 0-1.875.84-1.875 1.875zM8.25 9.75A.75.75 0 019 9h6a.75.75 0 010 1.5H9a.75.75 0 01-.75-.75zM9 12a.75.75 0 000 1.5h3a.75.75 0 000-1.5H9z" />
-          </svg>
-          <h2 className="font-black uppercase text-foreground text-sm tracking-wide">
-            {lang === 'bn' ? 'সর্বশেষ ভিডিও' : 'Latest Videos'}
-          </h2>
+            <span>{lang === 'bn' ? 'সবগুলো' : 'All'}</span>
+            <ArrowRight size={12} />
+          </Link>
         </div>
 
         {/* Content area */}
         {loading ? (
-          <div className="flex-1 flex items-center justify-center py-10">
+          <div className="flex-1 flex items-center justify-center py-8">
             <Loader
               size="md"
               className="text-brandRed"
             />
           </div>
         ) : error ? (
-          <div className="flex-1 flex items-center justify-center py-10 px-4">
+          <div className="flex-1 flex items-center justify-center py-8 px-4">
             <div className="text-center space-y-2">
-              <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto" />
-              <p className="text-sm text-muted-foreground">
+              <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+              <p className="text-xs text-muted-foreground">
                 {lang === 'bn'
                   ? 'ভিডিও লোড করা যায়নি'
                   : 'Unable to load videos'}
@@ -148,7 +161,7 @@ export default function VideoSidebar({ lang }) {
             </div>
           </div>
         ) : videos.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center py-10 px-4">
+          <div className="flex-1 flex items-center justify-center py-8 px-4">
             <p className="text-sm text-muted-foreground text-center">
               {lang === 'bn'
                 ? 'কোনো ভিডিও পাওয়া যায়নি'
@@ -156,14 +169,14 @@ export default function VideoSidebar({ lang }) {
             </p>
           </div>
         ) : (
-          <ul className="overflow-y-auto flex-1 max-h-70 md:max-h-130 divide-y divide-border custom-scrollbar">
+          <ul className="overflow-y-auto flex-1 min-h-0 max-h-80 lg:max-h-none divide-y divide-border custom-scrollbar">
             {videos.map((video) => (
               <li key={video.videoId}>
                 <button
                   onClick={() => handleVideoClick(video)}
-                  className="flex gap-3 p-3 hover:bg-muted transition-colors duration-150 group w-full text-left"
+                  className="flex gap-3 p-3 hover:bg-muted/70 transition-colors duration-150 group w-full text-left"
                 >
-                  <div className="relative w-20 h-14 shrink-0 rounded-md overflow-hidden bg-muted">
+                  <div className="relative w-24 aspect-video shrink-0 rounded-lg overflow-hidden bg-muted">
                     <img
                       src={video.thumbnail}
                       alt={video.title}
@@ -182,15 +195,8 @@ export default function VideoSidebar({ lang }) {
                       {video.title}
                     </h4>
                     {video.publishedAt && (
-                      <time className="text-xs text-muted-foreground mt-1 block">
-                        {new Date(video.publishedAt).toLocaleDateString(
-                          lang === 'bn' ? 'bn-BD' : 'en-GB',
-                          {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          }
-                        )}
+                      <time className="text-[11px] text-muted-foreground mt-1 block">
+                        {formatDate(video.publishedAt, lang)}
                       </time>
                     )}
                   </div>

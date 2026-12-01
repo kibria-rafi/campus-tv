@@ -6,7 +6,7 @@ import { useLiveViewers } from '../hooks/useLiveViewers';
 
 const LIVE_SHARE_URL = 'https://campustv.ac/live';
 
-export default function Live() {
+export default function Live({ lang = 'bn' }) {
   const { count, status } = useLiveViewers();
   const [shareMsg, setShareMsg] = useState('');
   const [streamMode, setStreamMode] = useState('live');
@@ -21,7 +21,7 @@ export default function Live() {
       } else {
         await navigator.clipboard.writeText(LIVE_SHARE_URL);
       }
-      setShareMsg('Link copied');
+      setShareMsg(lang === 'bn' ? 'লিংক কপি হয়েছে' : 'Link copied');
       setTimeout(() => setShareMsg(''), 2000);
     } catch {
       setShareMsg('');
@@ -29,62 +29,56 @@ export default function Live() {
   };
 
   return (
-    <section className="min-h-screen bg-background text-foreground flex flex-col">
-      <div className="w-full max-w-6xl mx-auto px-4 py-12 flex flex-col gap-8 grow">
-        <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600" />
-              </span>
-              <span className="text-red-500 text-xs font-bold uppercase tracking-widest">
-                On Air
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <LiveViewerBadge
-                count={count}
-                status={status}
-                streamMode={streamMode}
-              />
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full border border-border bg-card text-foreground hover:border-brandRed hover:text-brandRed transition-colors"
-                  aria-label="Share live page"
-                  title="Share live page"
-                >
-                  <Share2 size={16} />
-                </button>
-                {shareMsg && (
-                  <span className="absolute right-0 top-full mt-2 whitespace-nowrap rounded-md bg-green-600 px-2 py-1 text-[11px] font-bold text-white shadow-lg">
-                    {shareMsg}
-                  </span>
-                )}
-              </div>
-            </div>
+    <section className="bg-background text-foreground flex flex-col">
+      <div className="w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-5 grow">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div className="border-l-4 border-brandRed pl-3.5">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+              {lang === 'bn' ? 'লাইভ সম্প্রচার' : 'Live Broadcast'}
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              {lang === 'bn'
+                ? 'ক্যাম্পাস টিভি সরাসরি দেখুন — ব্রেকিং নিউজ, ক্যাম্পাস আপডেট এবং আরও অনেক কিছু।'
+                : 'Watch Campus TV live — breaking news, campus updates, and more.'}
+            </p>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight">
-            Live Broadcast
-          </h1>
-          <p className="text-muted-foreground text-sm md:text-base max-w-xl">
-            Watch Campus TV live — breaking news, campus updates, and more.
-          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <LiveViewerBadge
+              count={count}
+              status={status}
+              streamMode={streamMode}
+              lang={lang}
+            />
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-border bg-card text-foreground hover:border-brandRed hover:text-brandRed transition-colors shadow-xs"
+                aria-label="Share live page"
+                title={lang === 'bn' ? 'শেয়ার করুন' : 'Share live page'}
+              >
+                <Share2 size={15} />
+              </button>
+              {shareMsg && (
+                <span className="absolute right-0 top-full mt-2 whitespace-nowrap rounded-md bg-green-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg z-10">
+                  {shareMsg}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="grow">
-          <LivePlayer
-            title="Live Stream"
-            variant="full"
-            onModeChange={setStreamMode}
-          />
-        </div>
+        <LivePlayer
+          title={lang === 'bn' ? 'লাইভ স্ট্রিম' : 'Live Stream'}
+          variant="full"
+          onModeChange={setStreamMode}
+        />
 
-        <p className="text-center text-muted-foreground text-xs pb-4">
-          Campus TV Live &mdash; Official Broadcast
+        <p className="text-center text-muted-foreground text-xs pt-1">
+          {lang === 'bn'
+            ? 'ক্যাম্পাস টিভি লাইভ — অফিসিয়াল সম্প্রচার'
+            : 'Campus TV Live — Official Broadcast'}
         </p>
       </div>
     </section>
