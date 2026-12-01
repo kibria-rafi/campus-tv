@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar } from 'lucide-react';
+import { Calendar, ArrowRight } from 'lucide-react';
 import Ticker from '../components/Ticker';
 import LivePlayer from '../components/LivePlayer';
 import VideoSidebar from '../components/VideoSidebar';
@@ -14,23 +14,39 @@ import {
   formatDate,
 } from '../utils/categories';
 
+const INITIAL_COUNT = 10; // 1 horizontal lead story + 9 uniform grid cards (3x3)
+const LOAD_STEP = 9;
+
 function NewsSkeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="md:col-span-2 lg:col-span-2 lg:row-span-2 min-h-[260px] md:min-h-[320px] bg-muted animate-pulse rounded-xl" />
-      {[...Array(8)].map((_, i) => (
-        <div
-          key={i}
-          className="flex flex-col bg-card border border-border rounded-xl overflow-hidden animate-pulse"
-        >
-          <div className="aspect-16/10 bg-muted shrink-0" />
-          <div className="p-3.5 flex-1 space-y-2">
-            <div className="h-3 w-1/3 bg-muted rounded" />
-            <div className="h-4 w-full bg-muted rounded" />
-            <div className="h-4 w-2/3 bg-muted rounded" />
-          </div>
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 bg-card border border-border rounded-xl overflow-hidden animate-pulse">
+        <div className="lg:col-span-7 aspect-video bg-muted" />
+        <div className="lg:col-span-5 p-6 flex flex-col justify-center space-y-3">
+          <div className="h-4 w-24 bg-muted rounded" />
+          <div className="h-6 w-full bg-muted rounded" />
+          <div className="h-6 w-4/5 bg-muted rounded" />
+          <div className="h-4 w-full bg-muted rounded mt-2" />
+          <div className="h-4 w-2/3 bg-muted rounded" />
         </div>
-      ))}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={i}
+            className="flex flex-col bg-card border border-border rounded-xl overflow-hidden animate-pulse"
+          >
+            <div className="aspect-video bg-muted shrink-0" />
+            <div className="p-4 flex-1 space-y-2.5">
+              <div className="h-3 w-1/4 bg-muted rounded" />
+              <div className="h-4 w-full bg-muted rounded" />
+              <div className="h-4 w-3/4 bg-muted rounded" />
+              <div className="h-3 w-1/3 bg-muted rounded mt-3" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -39,7 +55,7 @@ export default function Home({ lang }) {
   const [newsList, setNewsList] = useState([]);
   const [allNews, setAllNews] = useState([]); // Store all news for filtering
   const [loading, setLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(13);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const [selectedCategory, setSelectedCategory] = useState(null); // null = all categories
   const t = translations[lang];
 
@@ -88,12 +104,12 @@ export default function Home({ lang }) {
       // Deselect if clicking the same category
       setSelectedCategory(null);
       setNewsList(allNews);
-      setVisibleCount(13);
+      setVisibleCount(INITIAL_COUNT);
       return;
     }
 
     setSelectedCategory(category);
-    setVisibleCount(13);
+    setVisibleCount(INITIAL_COUNT);
 
     try {
       const res = await fetch(
@@ -158,7 +174,7 @@ export default function Home({ lang }) {
             onClick={() => {
               setSelectedCategory(null);
               setNewsList(allNews);
-              setVisibleCount(13);
+              setVisibleCount(INITIAL_COUNT);
             }}
             className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
               selectedCategory === null
@@ -185,9 +201,18 @@ export default function Home({ lang }) {
       </section>
 
       <section>
-        <h3 className="text-xl md:text-2xl font-bold border-l-4 border-brandRed pl-3 text-foreground mb-5">
-          {t.latest}
-        </h3>
+        <div className="flex items-center justify-between gap-4 mb-5">
+          <h3 className="text-xl md:text-2xl font-bold border-l-4 border-brandRed pl-3 text-foreground">
+            {t.latest}
+          </h3>
+          <Link
+            to="/news"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-brandRed hover:underline shrink-0"
+          >
+            <span>{lang === 'bn' ? 'সব সংবাদ' : 'View all'}</span>
+            <ArrowRight size={14} />
+          </Link>
+        </div>
 
         {loading ? (
           <NewsSkeleton />
@@ -196,75 +221,109 @@ export default function Home({ lang }) {
             {t.noNews}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="space-y-5">
+            {/* Lead Story — clean 16:9 horizontal split card */}
             <Link
               to={`/news/${newsList[0]._id}`}
-              className="md:col-span-2 lg:col-span-2 lg:row-span-2 group relative overflow-hidden rounded-xl shadow-sm border border-border block min-h-[260px] md:min-h-[320px]"
+              className="group grid grid-cols-1 lg:grid-cols-12 bg-card border border-border rounded-xl overflow-hidden shadow-xs hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
             >
-              <img
-                src={newsList[0].image}
-                className="w-full h-full object-cover transition group-hover:scale-105 duration-500"
-                alt={pickLang(newsList[0].title, lang)}
-                onError={(e) => { e.target.src = '/logo.png'; e.target.onerror = null; }}
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/95 via-black/45 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 text-white">
-                {newsList[0].category && (
-                  <span className="bg-brandRed px-2.5 py-1 text-xs font-bold mb-2.5 inline-block rounded-md">
-                    {getCategoryLabel(newsList[0].category, lang)}
-                  </span>
-                )}
-                <h2 className="text-lg md:text-2xl font-bold leading-snug text-white group-hover:text-red-200 transition-colors">
-                  {pickLang(newsList[0].title, lang)}
-                </h2>
-                {pickLang(newsList[0].subtitle, lang) && (
-                  <p className="text-sm text-gray-200/90 line-clamp-2 hidden md:block mt-2">
-                    {pickLang(newsList[0].subtitle, lang)}
-                  </p>
-                )}
+              <div className="lg:col-span-7 aspect-video overflow-hidden bg-muted">
+                <img
+                  src={newsList[0].image}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  alt={pickLang(newsList[0].title, lang)}
+                  onError={(e) => {
+                    e.target.src = '/logo.png';
+                    e.target.onerror = null;
+                  }}
+                />
+              </div>
+
+              <div className="lg:col-span-5 p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {newsList[0].category && (
+                      <span className="bg-brandRed/10 text-brandRed px-2.5 py-0.5 text-xs font-bold rounded-md">
+                        {getCategoryLabel(newsList[0].category, lang)}
+                      </span>
+                    )}
+                    {newsList[0].createdAt && (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Calendar size={12} className="text-brandRed shrink-0" />
+                        <span>{formatDate(newsList[0].createdAt, lang)}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl font-bold leading-snug text-foreground group-hover:text-brandRed transition-colors">
+                    {pickLang(newsList[0].title, lang)}
+                  </h2>
+
+                  {pickLang(newsList[0].subtitle, lang) && (
+                    <p className="text-sm md:text-base text-muted-foreground leading-relaxed line-clamp-3">
+                      {pickLang(newsList[0].subtitle, lang)}
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs sm:text-sm font-semibold text-brandRed">
+                  <span>{lang === 'bn' ? 'বিস্তারিত পড়ুন' : 'Read full story'}</span>
+                  <ArrowRight
+                    size={15}
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </div>
               </div>
             </Link>
 
-            {newsList.slice(1, visibleCount).map((news) => (
-              <Link
-                key={news._id}
-                to={`/news/${news._id}`}
-                className="group flex flex-col overflow-hidden rounded-xl shadow-sm bg-card border border-border hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
-              >
-                <div className="overflow-hidden shrink-0 aspect-16/10 bg-muted">
-                  <img
-                    src={news.image}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
-                    alt={pickLang(news.title, lang)}
-                    onError={(e) => { e.target.src = '/logo.png'; e.target.onerror = null; }}
-                  />
-                </div>
-                <div className="p-3.5 flex flex-col flex-1">
-                  {news.category && (
-                    <span className="text-xs text-brandRed font-semibold mb-1">
-                      {getCategoryLabel(news.category, lang)}
-                    </span>
-                  )}
-                  <h4 className="font-bold text-sm leading-snug line-clamp-2 text-foreground group-hover:text-brandRed transition-colors duration-200">
-                    {pickLang(news.title, lang)}
-                  </h4>
-                  {news.createdAt && (
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-auto pt-2.5">
-                      <Calendar size={12} className="text-brandRed shrink-0" />
-                      <span>{formatDate(news.createdAt, lang)}</span>
+            {/* Uniform 3-Column News Grid */}
+            {newsList.length > 1 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {newsList.slice(1, visibleCount).map((news) => (
+                  <Link
+                    key={news._id}
+                    to={`/news/${news._id}`}
+                    className="group flex flex-col overflow-hidden rounded-xl shadow-xs bg-card border border-border hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
+                  >
+                    <div className="overflow-hidden shrink-0 aspect-video bg-muted">
+                      <img
+                        src={news.image}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
+                        alt={pickLang(news.title, lang)}
+                        onError={(e) => {
+                          e.target.src = '/logo.png';
+                          e.target.onerror = null;
+                        }}
+                      />
                     </div>
-                  )}
-                </div>
-              </Link>
-            ))}
+                    <div className="p-4 flex flex-col flex-1 gap-2">
+                      {news.category && (
+                        <span className="text-xs text-brandRed font-semibold">
+                          {getCategoryLabel(news.category, lang)}
+                        </span>
+                      )}
+                      <h4 className="font-bold text-base leading-snug line-clamp-3 text-foreground group-hover:text-brandRed transition-colors duration-200">
+                        {pickLang(news.title, lang)}
+                      </h4>
+                      {news.createdAt && (
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border/60">
+                          <Calendar size={12} className="text-brandRed shrink-0" />
+                          <span>{formatDate(news.createdAt, lang)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {visibleCount < newsList.length && (
           <div className="flex justify-center mt-8">
             <button
-              onClick={() => setVisibleCount((prev) => prev + 12)}
+              onClick={() => setVisibleCount((prev) => prev + LOAD_STEP)}
               className="px-7 py-2.5 bg-brandRed text-white font-bold rounded-lg hover:bg-red-700 transition-all duration-200 shadow-sm hover:shadow-md text-sm"
             >
               {t.seeMore}
