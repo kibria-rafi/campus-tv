@@ -68,6 +68,33 @@ export function getCategoryLabel(category, lang = 'bn') {
 }
 
 /**
+ * Resolve a category object or string back to a canonical key in CATEGORIES
+ * so links can filter /news?category=<key> cleanly.
+ */
+export function getCategoryKey(category) {
+  if (!category) return null;
+  const candidates =
+    typeof category === 'string'
+      ? [category]
+      : [category.en, category.bn].filter(Boolean);
+
+  for (const raw of candidates) {
+    const normalized = raw.trim().toLowerCase();
+    for (const key of CATEGORIES) {
+      const label = CATEGORY_LABELS[key];
+      if (
+        key.toLowerCase() === normalized ||
+        label?.en?.toLowerCase() === normalized ||
+        label?.bn?.toLowerCase() === normalized
+      ) {
+        return key;
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Format an ISO date string consistently for cards and detail views.
  */
 export function formatDate(dateString, lang = 'bn', monthStyle = 'short') {
@@ -79,4 +106,20 @@ export function formatDate(dateString, lang = 'bn', monthStyle = 'short') {
     month: monthStyle,
     year: 'numeric',
   });
+}
+
+/**
+ * Estimate reading time from HTML or plain text (~200 words/min).
+ */
+export function estimateReadTime(htmlOrText, lang = 'bn') {
+  if (!htmlOrText || typeof htmlOrText !== 'string') {
+    return lang === 'bn' ? '১ মিনিট পড়া' : '1 min read';
+  }
+  const plain = htmlOrText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = plain ? plain.split(' ').length : 0;
+  const mins = Math.max(1, Math.round(words / 200));
+  if (lang === 'bn') {
+    return `${mins.toLocaleString('bn-BD')} মিনিট পড়া`;
+  }
+  return `${mins} min read`;
 }

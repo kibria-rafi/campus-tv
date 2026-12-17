@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Newspaper, SearchX, RefreshCw, Calendar } from 'lucide-react';
+import { Newspaper, SearchX, RefreshCw } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import { getCategoryLabel, formatDate } from '../utils/categories';
 
@@ -163,36 +163,38 @@ export default function SearchPage({ lang }) {
                 <Link
                   key={String(item.id)}
                   to={`/news/${item.id}`}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
+                  className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
                 >
                   {item.image && (
-                    <div className="relative overflow-hidden shrink-0 aspect-16/10 bg-muted">
+                    <div className="relative overflow-hidden shrink-0 aspect-video bg-muted">
                       <img
                         src={item.image}
                         alt={title}
                         loading="lazy"
-                        className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         onError={(e) => {
                           e.currentTarget.src = '/logo.png';
                         }}
                       />
-                      {category && (
-                        <span className="absolute top-3 left-3 bg-brandRed text-white text-xs font-bold px-2.5 py-0.5 rounded-md shadow-sm">
-                          {category}
-                        </span>
-                      )}
                     </div>
                   )}
 
                   <div className="p-4 flex flex-col gap-2 flex-1">
-                    {!item.image && (
-                      <span className="inline-flex items-center gap-1 self-start text-xs font-bold uppercase text-white bg-brandRed px-2 py-0.5 rounded-full">
-                        <Newspaper size={11} />
-                        {lang === 'bn' ? 'সংবাদ' : 'News'}
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="font-bold text-brandRed">
+                        {category || (lang === 'bn' ? 'সংবাদ' : 'News')}
                       </span>
-                    )}
+                      {item.createdAt && (
+                        <>
+                          <span className="text-muted-foreground/50">·</span>
+                          <time className="text-muted-foreground">
+                            {formatDate(item.createdAt, lang)}
+                          </time>
+                        </>
+                      )}
+                    </div>
 
-                    <p className="font-bold text-sm leading-snug text-foreground group-hover:text-brandRed transition-colors line-clamp-2">
+                    <p className="font-bold text-base leading-snug text-foreground group-hover:text-brandRed transition-colors line-clamp-2">
                       <Highlight
                         text={title}
                         query={query}
@@ -200,22 +202,12 @@ export default function SearchPage({ lang }) {
                     </p>
 
                     {snippet && (
-                      <p className="text-sm text-muted-foreground line-clamp-2">
+                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
                         <Highlight
                           text={snippet}
                           query={query}
                         />
                       </p>
-                    )}
-
-                    {item.createdAt && (
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-auto pt-2 border-t border-border">
-                        <Calendar
-                          size={12}
-                          className="text-brandRed"
-                        />
-                        {formatDate(item.createdAt, lang)}
-                      </div>
                     )}
                   </div>
                 </Link>

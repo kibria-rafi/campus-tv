@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Ticker from '../components/Ticker';
 import LivePlayer from '../components/LivePlayer';
 import VideoSidebar from '../components/VideoSidebar';
@@ -241,17 +241,19 @@ export default function Home({ lang }) {
 
               <div className="lg:col-span-5 p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     {newsList[0].category && (
-                      <span className="bg-brandRed/10 text-brandRed px-2.5 py-0.5 text-xs font-bold rounded-md">
+                      <span className="font-bold text-brandRed">
                         {getCategoryLabel(newsList[0].category, lang)}
                       </span>
                     )}
+                    {newsList[0].category && newsList[0].createdAt && (
+                      <span className="text-muted-foreground/50">·</span>
+                    )}
                     {newsList[0].createdAt && (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Calendar size={12} className="text-brandRed shrink-0" />
-                        <span>{formatDate(newsList[0].createdAt, lang)}</span>
-                      </span>
+                      <time className="text-muted-foreground">
+                        {formatDate(newsList[0].createdAt, lang, 'long')}
+                      </time>
                     )}
                   </div>
 
@@ -298,20 +300,24 @@ export default function Home({ lang }) {
                       />
                     </div>
                     <div className="p-4 flex flex-col flex-1 gap-2">
-                      {news.category && (
-                        <span className="text-xs text-brandRed font-semibold">
-                          {getCategoryLabel(news.category, lang)}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 text-xs">
+                        {news.category && (
+                          <span className="text-brandRed font-bold">
+                            {getCategoryLabel(news.category, lang)}
+                          </span>
+                        )}
+                        {news.category && news.createdAt && (
+                          <span className="text-muted-foreground/50">·</span>
+                        )}
+                        {news.createdAt && (
+                          <time className="text-muted-foreground">
+                            {formatDate(news.createdAt, lang)}
+                          </time>
+                        )}
+                      </div>
                       <h4 className="font-bold text-base leading-snug line-clamp-3 text-foreground group-hover:text-brandRed transition-colors duration-200">
                         {pickLang(news.title, lang)}
                       </h4>
-                      {news.createdAt && (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-auto pt-2.5 border-t border-border/60">
-                          <Calendar size={12} className="text-brandRed shrink-0" />
-                          <span>{formatDate(news.createdAt, lang)}</span>
-                        </div>
-                      )}
                     </div>
                   </Link>
                 ))}
