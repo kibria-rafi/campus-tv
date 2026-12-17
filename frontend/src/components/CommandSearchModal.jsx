@@ -363,7 +363,7 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
                       key={cat}
                       type="button"
                       onClick={() =>
-                        goTo(`/search?q=${encodeURIComponent(cat)}`)
+                        goTo(`/news?category=${encodeURIComponent(cat)}`)
                       }
                       className="px-2.5 py-1 rounded-full text-xs font-medium bg-muted hover:bg-brandRed hover:text-white text-foreground transition-colors"
                     >
