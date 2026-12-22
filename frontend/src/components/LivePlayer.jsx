@@ -39,14 +39,18 @@ export default function LivePlayer({
   const [liveKey, setLiveKey] = useState(0);
   const [fallbackReason, setFallbackReason] = useState('');
 
+  // Skip loading the ~700KB video.js bundle entirely when no live stream URL is configured
+  const hasLiveSource = Boolean(effectivePrimary || backupSrc);
+  const effectiveMode = !loading && !hasLiveSource ? 'archive' : mode;
+
   useEffect(() => {
     if (onModeChange) {
-      onModeChange(mode);
+      onModeChange(effectiveMode);
     }
-  }, [mode, onModeChange]);
+  }, [effectiveMode, onModeChange]);
 
   const activeSrc =
-    mode === 'live' && streamPhase === 'backup' && backupSrc
+    effectiveMode === 'live' && streamPhase === 'backup' && backupSrc
       ? backupSrc
       : effectivePrimary;
 
@@ -84,12 +88,12 @@ export default function LivePlayer({
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-4 min-h-11 py-2 bg-muted/40 border-b border-border">
         <span className="relative flex h-2 w-2 shrink-0">
-          {mode === 'live' && (
+          {effectiveMode === 'live' && (
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
           )}
           <span
             className={`relative inline-flex rounded-full h-2 w-2 ${
-              mode === 'live' ? 'bg-red-600' : 'bg-amber-500'
+              effectiveMode === 'live' ? 'bg-red-600' : 'bg-amber-500'
             }`}
           />
         </span>
@@ -98,7 +102,7 @@ export default function LivePlayer({
           {title}
         </h2>
 
-        {mode === 'archive' && (
+        {effectiveMode === 'archive' && (
           <span
             className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-medium border border-border"
             title={fallbackReason || undefined}
@@ -107,13 +111,13 @@ export default function LivePlayer({
           </span>
         )}
 
-        {mode === 'live' && streamPhase === 'backup' && (
+        {effectiveMode === 'live' && streamPhase === 'backup' && (
           <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-medium border border-border">
             Backup
           </span>
         )}
 
-        {mode === 'archive' && (
+        {effectiveMode === 'archive' && hasLiveSource && (
           <button
             onClick={handleTryLiveAgain}
             className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-card hover:border-brandRed hover:text-brandRed text-foreground text-[11px] sm:text-xs font-medium transition-colors shrink-0"
@@ -143,7 +147,7 @@ export default function LivePlayer({
               className="text-brandRed"
             />
           </div>
-        ) : mode === 'live' ? (
+        ) : effectiveMode === 'live' ? (
           <Suspense
             fallback={
               <div className="aspect-video w-full bg-muted flex items-center justify-center">

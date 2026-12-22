@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Tv, RefreshCw } from 'lucide-react';
 import { apiPath } from '../config/api';
 import Loader from './ui/Loader';
+import { fetchJsonCached } from '../utils/apiCache';
 
 /**
  * YouTubeArchivePlayer
@@ -14,29 +15,12 @@ export default function YouTubeArchivePlayer() {
   const [status, setStatus] = useState('loading'); // 'loading' | 'error' | 'ready'
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Only updates state asynchronously (inside .then / .catch) so it is
-  // safe to call from both useEffect on mount and from the Retry button.
-  const fetchVideos = async () => {
+  // Shares the same cached request as VideoSidebar so Home only fetches YouTube once.
+  const fetchVideos = async (force = false) => {
     try {
       setErrorMsg('');
-
       const url = apiPath('/api/youtube/latest?limit=10');
-      console.log('[YouTubeArchivePlayer] Fetching:', url);
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        mode: 'cors',
-      });
-
-      if (!res.ok) {
-        const text = await res.text().catch(() => '');
-        throw new Error(
-          `Request failed (${res.status}). ${text ? `Response: ${text.slice(0, 200)}` : ''}`.trim()
-        );
-      }
-
-      const data = await res.json();
-      console.log('[YouTubeArchivePlayer] Response:', res.status, data);
+      const data = await fetchJsonCached(url, { ttlMs: 5 * 60_000, force });
 
       // Extract video IDs from the new API shape: { items: [{ videoId, ... }] }
       // Also tolerates legacy shapes for backward compatibility.
@@ -79,7 +63,7 @@ export default function YouTubeArchivePlayer() {
 
   const handleRetry = () => {
     setStatus('loading');
-    fetchVideos();
+    fetchVideos(true);
   };
 
   if (status === 'loading') {

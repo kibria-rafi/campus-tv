@@ -9,6 +9,7 @@ const { getViewerCount } = require('../sockets/liveViewers');
 router.get('/stream-settings', async (_req, res) => {
   try {
     const settings = await StreamSettings.findOne();
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     if (!settings) {
       return res.json({ primaryM3u8: '', backupM3u8: null });
     }

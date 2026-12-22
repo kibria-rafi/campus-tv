@@ -133,6 +133,7 @@ router.get('/', async (req, res) => {
     }
 
     const news = await query;
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     return res.json(news);
   } catch (err) {
     console.error('[News] GET error:', err);
@@ -223,6 +224,7 @@ router.get('/sidebar/:id', ensureValidObjectId, async (req, res) => {
       .limit(latestLimit)
       .lean();
 
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
     return res.json({ related, latest: latestRaw });
   } catch (err) {
     console.error('[Sidebar] Error:', err);
@@ -237,6 +239,7 @@ router.get('/:id', ensureValidObjectId, async (req, res) => {
     if (!doc) {
       return res.status(404).json({ error: 'News not found' });
     }
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     return res.json(doc);
   } catch (err) {
     console.error('[News] GET by ID error:', err);

@@ -10,6 +10,7 @@ import {
   getCategoryLabel,
   formatDate,
 } from '../utils/categories';
+import { fetchJsonCached, getCached } from '../utils/apiCache';
 
 const PAGE_SIZE = 13; // 1 lead + 3 top stories + 9 grid cards (3x3)
 
@@ -129,16 +130,21 @@ export default function New({ lang }) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
-      if (isLoadMore) setLoadingMore(true);
-      else setLoading(true);
-
       let url = `${API_BASE}/api/news?limit=${PAGE_SIZE}&page=${targetPage}&summary=1`;
       if (category) {
         url += `&category=${encodeURIComponent(category)}`;
       }
 
-      const res = await fetch(url, { signal: controller.signal });
-      const data = await res.json();
+      if (isLoadMore) {
+        setLoadingMore(true);
+      } else if (!getCached(url)) {
+        setLoading(true);
+      }
+
+      const data = await fetchJsonCached(url, {
+        ttlMs: 60_000,
+        signal: controller.signal,
+      });
       const items = Array.isArray(data) ? data : [];
 
       setHasMore(items.length >= PAGE_SIZE);
@@ -291,6 +297,8 @@ export default function New({ lang }) {
                 >
                   <img
                     src={leadStory.image || '/logo.png'}
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     alt={pickLang(leadStory.title, lang)}
                     onError={handleImageError}
@@ -386,6 +394,7 @@ export default function New({ lang }) {
                           <img
                             src={story.image || '/logo.png'}
                             loading="lazy"
+                            decoding="async"
                             alt={pickLang(story.title, lang)}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             onError={handleImageError}
@@ -419,6 +428,7 @@ export default function New({ lang }) {
                       <img
                         src={news.image || '/logo.png'}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         alt={pickLang(news.title, lang)}
                         onError={handleImageError}

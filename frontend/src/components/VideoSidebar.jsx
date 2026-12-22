@@ -4,6 +4,9 @@ import { PlayCircle, X, AlertCircle, ArrowRight } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import Loader from './ui/Loader';
 import { formatDate } from '../utils/categories';
+import { fetchJsonCached, getCached } from '../utils/apiCache';
+
+const YOUTUBE_LATEST_URL = `${API_BASE}/api/youtube/latest?limit=10`;
 
 function VideoModal({ video, onClose }) {
   useEffect(() => {
@@ -61,8 +64,11 @@ function VideoModal({ video, onClose }) {
 }
 
 export default function VideoSidebar({ lang }) {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = getCached(YOUTUBE_LATEST_URL);
+  const [videos, setVideos] = useState(() =>
+    (initialCached?.items || []).slice(0, 7)
+  );
+  const [loading, setLoading] = useState(!initialCached);
   const [error, setError] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
 
@@ -73,20 +79,14 @@ export default function VideoSidebar({ lang }) {
 
     const fetchVideos = async () => {
       try {
-        setLoading(true);
+        if (!getCached(YOUTUBE_LATEST_URL)) setLoading(true);
         setError(null);
-        const res = await fetch(`${API_BASE}/api/youtube/latest?limit=7`, {
+        const data = await fetchJsonCached(YOUTUBE_LATEST_URL, {
+          ttlMs: 5 * 60_000,
           signal: controller.signal,
         });
-
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || 'Failed to load videos');
-        }
-
-        const data = await res.json();
         if (cancelled) return;
-        setVideos(data.items || []);
+        setVideos((data.items || []).slice(0, 7));
       } catch (err) {
         if (cancelled || err.name === 'AbortError') return;
         console.error('Error fetching YouTube videos:', err);

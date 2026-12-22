@@ -13,7 +13,9 @@ import {
   getCategoryLabel,
   formatDate,
 } from '../utils/categories';
+import { fetchJsonCached, getCached } from '../utils/apiCache';
 
+const HOME_NEWS_URL = `${API_BASE}/api/news?limit=40&summary=1`;
 const INITIAL_COUNT = 10; // 1 horizontal lead story + 9 uniform grid cards (3x3)
 const LOAD_STEP = 9;
 
@@ -51,10 +53,19 @@ function NewsSkeleton() {
   );
 }
 
+function filterArticles(data) {
+  if (!Array.isArray(data)) return [];
+  return data.filter(
+    (item) =>
+      !item.videoUrl || item.videoUrl.trim() === '' || item.isLive === true
+  );
+}
+
 export default function Home({ lang }) {
-  const [newsList, setNewsList] = useState([]);
-  const [allNews, setAllNews] = useState([]); // Store all news for filtering
-  const [loading, setLoading] = useState(true);
+  const initialArticles = filterArticles(getCached(HOME_NEWS_URL));
+  const [newsList, setNewsList] = useState(initialArticles);
+  const [allNews, setAllNews] = useState(initialArticles); // Store all news for filtering
+  const [loading, setLoading] = useState(initialArticles.length === 0);
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const [selectedCategory, setSelectedCategory] = useState(null); // null = all categories
   const t = translations[lang];
@@ -64,19 +75,13 @@ export default function Home({ lang }) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-    fetch(`${API_BASE}/api/news?limit=40&summary=1`, {
+    fetchJsonCached(HOME_NEWS_URL, {
+      ttlMs: 60_000,
       signal: controller.signal,
     })
-      .then((res) => res.json())
       .then((data) => {
         if (cancelled) return;
-        // Filter out video posts (non-empty videoUrl that are not live)
-        const articles = data.filter(
-          (item) =>
-            !item.videoUrl ||
-            item.videoUrl.trim() === '' ||
-            item.isLive === true
-        );
+        const articles = filterArticles(data);
         setAllNews(articles);
         setNewsList(articles);
       })
@@ -230,6 +235,8 @@ export default function Home({ lang }) {
               <div className="lg:col-span-7 aspect-video overflow-hidden bg-muted">
                 <img
                   src={newsList[0].image}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   alt={pickLang(newsList[0].title, lang)}
                   onError={(e) => {
@@ -291,6 +298,7 @@ export default function Home({ lang }) {
                       <img
                         src={news.image}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:brightness-95 group-hover:scale-105 transition duration-300"
                         alt={pickLang(news.title, lang)}
                         onError={(e) => {

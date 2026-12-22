@@ -7,15 +7,13 @@ import {
   PlayCircle,
   Link2,
   Check,
-  Share2,
   Printer,
   Tag,
   User,
 } from 'lucide-react';
 import { FaFacebookF, FaWhatsapp } from 'react-icons/fa';
-import { FaXTwitter } from 'react-icons/fa6';
 import { API_BASE } from '../config/api';
-import { pickLang, stripHtml } from '../utils/lang';
+import { pickLang } from '../utils/lang';
 import {
   CATEGORY_LABELS,
   getCategoryLabel,
@@ -71,10 +69,8 @@ function ShareActions({
   copied,
   onFacebook,
   onWhatsApp,
-  onX,
   onCopy,
-  onNativeShare,
-  showPrint = false,
+  showPrint = true,
 }) {
   const iconBtnCls =
     'h-8 w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors';
@@ -103,16 +99,6 @@ function ShareActions({
 
       <button
         type="button"
-        onClick={onX}
-        className={`${iconBtnCls} hover:text-foreground hover:border-foreground/30 hover:bg-muted`}
-        aria-label="Share on X"
-        title="X"
-      >
-        <FaXTwitter size={13} />
-      </button>
-
-      <button
-        type="button"
         onClick={onCopy}
         className={`${iconBtnCls} ${
           copied
@@ -124,18 +110,6 @@ function ShareActions({
       >
         {copied ? <Check size={14} /> : <Link2 size={14} />}
       </button>
-
-      {typeof navigator !== 'undefined' && navigator.share && (
-        <button
-          type="button"
-          onClick={onNativeShare}
-          className={`${iconBtnCls} hover:text-brandRed hover:border-brandRed/40 hover:bg-brandRed/10`}
-          aria-label={lang === 'bn' ? 'শেয়ার করুন' : 'Share'}
-          title={lang === 'bn' ? 'শেয়ার করুন' : 'Share'}
-        >
-          <Share2 size={14} />
-        </button>
-      )}
 
       {showPrint && (
         <button
@@ -251,7 +225,6 @@ export default function NewsDetails({ lang }) {
     latest: [],
   });
   const [loading, setLoading] = useState(true);
-  const [fontSize, setFontSize] = useState(18);
   const [copied, setCopied] = useState(false);
   const [readProgress, setReadProgress] = useState(0);
 
@@ -448,9 +421,6 @@ export default function NewsDetails({ lang }) {
     return '/logo.png';
   };
 
-  const increaseFontSize = () => setFontSize((prev) => Math.min(prev + 2, 26));
-  const decreaseFontSize = () => setFontSize((prev) => Math.max(prev - 2, 14));
-
   const shareOnFacebook = () => {
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`,
@@ -468,15 +438,6 @@ export default function NewsDetails({ lang }) {
     );
   };
 
-  const shareOnX = () => {
-    const titleText = pickLang(news.title, lang) || '';
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(titleText)}&url=${encodeURIComponent(window.location.href)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-  };
-
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -484,25 +445,6 @@ export default function NewsDetails({ lang }) {
       setTimeout(() => setCopied(false), 2200);
     } catch {
       // Ignore clipboard failure
-    }
-  };
-
-  const handleNativeShare = async () => {
-    const titleText = pickLang(news.title, lang);
-    const subtitleText = pickLang(news.subtitle, lang);
-    const descText = stripHtml(descriptionHtml);
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: titleText,
-          text: subtitleText || descText.substring(0, 120),
-          url: window.location.href,
-        });
-      } catch {
-        // User cancelled native share
-      }
-    } else {
-      copyLink();
     }
   };
 
@@ -574,31 +516,15 @@ export default function NewsDetails({ lang }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Main Article Column */}
           <article className="lg:col-span-8 min-w-0">
-            {/* Editorial Kicker */}
-            <div className="flex flex-wrap items-center gap-2.5 mb-3">
-              {primaryCategoryLabel &&
-                (primaryCategoryKey ? (
-                  <Link
-                    to={`/news?category=${encodeURIComponent(primaryCategoryKey)}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brandRed hover:underline"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-brandRed" />
-                    <span>{primaryCategoryLabel}</span>
-                  </Link>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brandRed">
-                    <span className="h-2 w-2 rounded-full bg-brandRed" />
-                    <span>{primaryCategoryLabel}</span>
-                  </span>
-                ))}
-
-              {news.videoUrl && (
+            {/* Optional video/live indicator */}
+            {news.videoUrl && (
+              <div className="mb-3">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted border border-border text-[11px] font-semibold text-foreground">
                   <PlayCircle size={12} className="text-brandRed" />
                   <span>{news.isLive ? 'Live' : 'Video'}</span>
                 </span>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Authoritative Headline */}
             <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-foreground leading-[1.28] tracking-tight">
@@ -637,43 +563,14 @@ export default function NewsDetails({ lang }) {
                 </div>
               </div>
 
-              {/* Font size + Share controls */}
+              {/* Share controls */}
               <div className="no-print flex flex-wrap items-center gap-2.5">
-                <div
-                  className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
-                  role="group"
-                  aria-label={lang === 'bn' ? 'ফন্ট সাইজ' : 'Text size'}
-                >
-                  <button
-                    type="button"
-                    onClick={decreaseFontSize}
-                    disabled={fontSize <= 14}
-                    aria-label="Decrease font size"
-                    title={lang === 'bn' ? 'ফন্ট ছোট করুন' : 'Smaller text'}
-                    className="h-7 px-2 rounded-md text-xs font-bold text-foreground hover:bg-card disabled:opacity-35 transition-colors"
-                  >
-                    A-
-                  </button>
-                  <button
-                    type="button"
-                    onClick={increaseFontSize}
-                    disabled={fontSize >= 26}
-                    aria-label="Increase font size"
-                    title={lang === 'bn' ? 'ফন্ট বড় করুন' : 'Larger text'}
-                    className="h-7 px-2 rounded-md text-xs font-bold text-foreground hover:bg-card disabled:opacity-35 transition-colors"
-                  >
-                    A+
-                  </button>
-                </div>
-
                 <ShareActions
                   lang={lang}
                   copied={copied}
                   onFacebook={shareOnFacebook}
                   onWhatsApp={shareOnWhatsApp}
-                  onX={shareOnX}
                   onCopy={copyLink}
-                  onNativeShare={handleNativeShare}
                   showPrint
                 />
 
@@ -702,6 +599,8 @@ export default function NewsDetails({ lang }) {
                   <img
                     src={news.image || '/logo.png'}
                     alt={pickLang(news.title, lang)}
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-auto max-h-[540px] object-cover"
                     onError={handleImageError}
                   />
@@ -718,8 +617,7 @@ export default function NewsDetails({ lang }) {
             {/* Editorial Prose Body */}
             <div className="max-w-[72ch]">
               <div
-                className="article-body"
-                style={{ fontSize: `${fontSize}px` }}
+                className="article-body text-[17px] sm:text-[18px]"
                 dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
               />
 
@@ -775,9 +673,8 @@ export default function NewsDetails({ lang }) {
                     copied={copied}
                     onFacebook={shareOnFacebook}
                     onWhatsApp={shareOnWhatsApp}
-                    onX={shareOnX}
                     onCopy={copyLink}
-                    onNativeShare={handleNativeShare}
+                    showPrint={false}
                   />
                 </div>
               </div>
