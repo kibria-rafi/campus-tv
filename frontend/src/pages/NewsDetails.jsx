@@ -73,10 +73,10 @@ function ShareActions({
   showPrint = true,
 }) {
   const iconBtnCls =
-    'h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground active:scale-95 transition-all';
+    'h-8 w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground active:scale-95 transition-all';
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
       <button
         type="button"
         onClick={onFacebook}
@@ -538,33 +538,38 @@ export default function NewsDetails({ lang }) {
               </p>
             )}
 
-            {/* Unified Byline + Share Bar */}
-            <div className="my-5 sm:my-6 py-3.5 border-y border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+            {/* Unified Byline + Share Bar (single clean row on mobile & desktop) */}
+            <div className="my-5 sm:my-6 py-3 border-y border-border flex items-center justify-between gap-3">
               {/* Byline */}
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="h-9 w-9 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
-                  <User size={16} />
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
+                  <User size={15} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-foreground leading-tight truncate">
+                  <p className="text-xs sm:text-sm font-bold text-foreground leading-tight truncate">
                     {reporterDisplay}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground mt-0.5">
-                    {formattedDate && <time>{formattedDate}</time>}
+                  <div className="flex items-center gap-x-1.5 text-[11px] sm:text-xs text-muted-foreground mt-0.5 truncate">
+                    {formattedDate && <time className="shrink-0">{formattedDate}</time>}
                     {formattedTime && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>{formattedTime}</span>
-                      </>
+                      <span className="hidden sm:inline shrink-0">
+                        · {formattedTime}
+                      </span>
                     )}
-                    <span aria-hidden="true">·</span>
-                    <span>{readTimeLabel}</span>
+                    <span className="truncate">
+                      · {readTimeLabel}
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* Share controls */}
-              <div className="no-print flex flex-wrap items-center gap-2.5">
+              <div className="no-print flex items-center gap-2 shrink-0">
+                {copied && (
+                  <span className="hidden sm:inline text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    {lang === 'bn' ? 'কপি হয়েছে' : 'Copied'}
+                  </span>
+                )}
                 <ShareActions
                   lang={lang}
                   copied={copied}
@@ -573,12 +578,6 @@ export default function NewsDetails({ lang }) {
                   onCopy={copyLink}
                   showPrint
                 />
-
-                {copied && (
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    {lang === 'bn' ? 'কপি হয়েছে' : 'Copied'}
-                  </span>
-                )}
               </div>
             </div>
 
