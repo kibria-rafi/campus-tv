@@ -10,6 +10,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
+import Loader from './components/ui/Loader';
 
 const Home = lazy(() => import('./pages/Home'));
 const NewsDetails = lazy(() => import('./pages/NewsDetails'));
@@ -49,7 +50,11 @@ const ProtectedRoute = ({ children }) => {
   }, []);
 
   if (isValid === null) {
-    return <div className="p-20 text-center font-bold text-foreground">Verifying secure session...</div>;
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <Loader size="md" className="text-brandRed" />
+      </div>
+    );
   }
   return isValid ? children : <Navigate to="/admin" />;
 };
@@ -81,7 +86,13 @@ function App() {
           lang={lang}
           setLang={setLang}
         />
-        <Suspense fallback={<div className="flex-1 flex justify-center items-center py-20 font-bold text-muted-foreground">Loading module...</div>}>
+        <Suspense
+          fallback={
+            <div className="flex-1 min-h-[55vh] flex justify-center items-center">
+              <Loader size="md" className="text-brandRed" />
+            </div>
+          }
+        >
           <Routes>
             {/* /live uses its own full-screen layout — no container wrapper. */}
             <Route

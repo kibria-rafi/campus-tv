@@ -52,18 +52,30 @@ export default function Login({ lang }) {
   };
 
   return (
-    <div className="max-w-md mx-auto my-10 bg-card text-card-foreground p-8 rounded-lg shadow-xl border-t-4 border-brandRed">
-      <h2 className="text-3xl font-black text-center text-foreground mb-6 uppercase italic">
-        {isBn ? 'অ্যাডমিন লগইন' : 'Admin Login'}
-      </h2>
+    <div className="max-w-md mx-auto my-10 bg-card text-card-foreground p-6 sm:p-8 rounded-2xl shadow-sm border border-border">
+      <div className="flex flex-col items-center mb-6">
+        <img
+          src="/logo.png"
+          alt="Campus TV"
+          className="h-9 w-auto object-contain mb-4"
+        />
+        <h2 className="text-2xl font-bold text-center text-foreground tracking-tight">
+          {isBn ? 'অ্যাডমিন লগইন' : 'Admin Login'}
+        </h2>
+        <p className="text-xs text-muted-foreground mt-1">
+          {isBn
+            ? 'ক্যাম্পাস টিভি ড্যাশবোর্ডে প্রবেশ করুন'
+            : 'Sign in to the Campus TV dashboard'}
+        </p>
+      </div>
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label className="block text-sm font-bold mb-1 text-foreground">
+          <label className="block text-sm font-semibold mb-1.5 text-foreground">
             {isBn ? 'ইউজারনেম' : 'Username'}
           </label>
           <input
             type="text"
-            className="w-full border border-border bg-background text-foreground placeholder:text-muted-foreground p-2 rounded focus:outline-none focus:border-brandRed"
+            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
             placeholder="admin"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -71,13 +83,13 @@ export default function Login({ lang }) {
           />
         </div>
         <div>
-          <label className="block text-sm font-bold mb-1 text-foreground">
+          <label className="block text-sm font-semibold mb-1.5 text-foreground">
             {isBn ? 'পাসওয়ার্ড' : 'Password'}
           </label>
           <input
             type="password"
-            className="w-full border border-border bg-background text-foreground placeholder:text-muted-foreground p-2 rounded focus:outline-none focus:border-brandRed"
-            placeholder="*******"
+            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -85,31 +97,31 @@ export default function Login({ lang }) {
         </div>
         {loginMsg && (
           <div
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
               loginMsg.type === 'error'
-                ? 'bg-red-500/10 border border-red-500/30 text-red-500'
+                ? 'bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400'
                 : 'bg-green-500/10 border border-green-500/30 text-green-600'
             }`}
           >
-            <AlertCircle size={16} />
-            {loginMsg.text}
+            <AlertCircle size={16} className="shrink-0" />
+            <span>{loginMsg.text}</span>
           </div>
         )}
         <button
           type="submit"
           disabled={loading}
-          className={`w-full bg-brandRed text-white font-bold py-2 rounded transition uppercase italic flex items-center justify-center gap-2 ${
+          className={`w-full bg-brandRed text-white font-semibold py-2.5 rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shadow-xs ${
             loading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-red-700'
           }`}
         >
-          {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           {loading
             ? isBn
               ? 'প্রবেশ করা হচ্ছে...'
-              : 'Logging in...'
+              : 'Signing in...'
             : isBn
             ? 'প্রবেশ করুন'
-            : 'Login'}
+            : 'Sign In'}
         </button>
       </form>
     </div>

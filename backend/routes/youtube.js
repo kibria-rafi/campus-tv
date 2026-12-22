@@ -44,6 +44,7 @@ router.get('/latest', async (req, res) => {
 
   // Serve from cache if still valid.
   if (cache && Date.now() < cache.expiry) {
+    res.set('Cache-Control', 'public, max-age=180, stale-while-revalidate=300');
     return res.json({
       success: true,
       source: 'youtube-api',
@@ -89,6 +90,7 @@ router.get('/latest', async (req, res) => {
     // Update cache.
     cache = { data: items, expiry: Date.now() + CACHE_TTL_MS };
 
+    res.set('Cache-Control', 'public, max-age=180, stale-while-revalidate=300');
     return res.json({
       success: true,
       source: 'youtube-api',

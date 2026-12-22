@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { PlayCircle, X, AlertCircle, RefreshCw, Film } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import { formatDate } from '../utils/categories';
+import { fetchJsonCached, getCached } from '../utils/apiCache';
 
 const STEP = 12;
 const MAX = 50;
@@ -74,17 +76,18 @@ function VideoModal({ video, onClose }) {
   );
 }
 
-function VideoCard({ video, onClick }) {
+function VideoCard({ video, lang, onClick }) {
   return (
     <button
       onClick={() => onClick(video)}
-      className="group text-left bg-card border border-border rounded-xl overflow-hidden hover:border-brandRed hover:shadow-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandRed"
+      className="group text-left bg-card border border-border rounded-xl overflow-hidden hover:border-brandRed/40 hover:shadow-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandRed"
     >
       <div className="relative aspect-video overflow-hidden bg-muted">
         <img
           src={video.thumbnail}
           alt={video.title}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           onError={(e) => {
             e.currentTarget.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
@@ -92,22 +95,18 @@ function VideoCard({ video, onClick }) {
         />
         <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <PlayCircle
-            size={48}
+            size={44}
             className="text-white drop-shadow-lg"
           />
         </div>
       </div>
-      <div className="p-3">
+      <div className="p-3.5">
         <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-brandRed transition-colors">
           {video.title}
         </p>
         {video.publishedAt && (
-          <p className="text-[11px] text-muted-foreground mt-1.5">
-            {new Date(video.publishedAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })}
+          <p className="text-xs text-muted-foreground mt-1.5">
+            {formatDate(video.publishedAt, lang)}
           </p>
         )}
       </div>
@@ -115,54 +114,47 @@ function VideoCard({ video, onClick }) {
   );
 }
 
-function FeaturedCard({ video, onClick }) {
+function FeaturedCard({ video, lang, onClick }) {
   return (
     <button
       onClick={() => onClick(video)}
-      className="group w-full text-left bg-card border border-border rounded-2xl overflow-hidden hover:border-brandRed hover:shadow-2xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandRed"
+      className="group w-full text-left bg-card border border-border rounded-xl overflow-hidden hover:border-brandRed/40 hover:shadow-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandRed"
     >
       <div className="md:flex">
         <div className="relative md:w-3/5 aspect-video overflow-hidden bg-muted">
           <img
             src={video.thumbnail}
             alt={video.title}
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             onError={(e) => {
               e.currentTarget.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
             }}
           />
-          <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <div className="absolute inset-0 bg-black/25 flex items-center justify-center opacity-85 group-hover:opacity-100 transition-opacity duration-200">
             <PlayCircle
-              size={72}
+              size={60}
               className="text-white drop-shadow-xl"
             />
           </div>
-          {/* Featured badge */}
-          <span className="absolute top-3 left-3 bg-brandRed text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wide shadow">
-            Featured
-          </span>
         </div>
 
-        <div className="md:w-2/5 p-5 flex flex-col justify-center gap-3">
-          <p className="text-xs font-bold text-brandRed uppercase tracking-widest">
-            Latest Upload
+        <div className="md:w-2/5 p-5 sm:p-6 flex flex-col justify-center gap-3">
+          <p className="text-xs font-bold text-brandRed uppercase tracking-wider">
+            {lang === 'bn' ? 'সর্বশেষ আপলোড' : 'Latest Upload'}
           </p>
-          <h3 className="text-lg md:text-xl font-black text-foreground leading-snug group-hover:text-brandRed transition-colors line-clamp-3">
+          <h3 className="text-lg md:text-xl font-bold text-foreground leading-snug group-hover:text-brandRed transition-colors line-clamp-3">
             {video.title}
           </h3>
           {video.publishedAt && (
-            <p className="text-sm text-muted-foreground">
-              {new Date(video.publishedAt).toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {formatDate(video.publishedAt, lang, 'long')}
             </p>
           )}
-          <span className="inline-flex items-center gap-2 mt-2 bg-brandRed text-white px-4 py-2 rounded-lg font-bold text-sm w-max shadow group-hover:opacity-90 transition">
-            <PlayCircle size={16} />
-            Watch Now
+          <span className="inline-flex items-center gap-2 mt-1 bg-brandRed group-hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold text-sm w-max shadow-xs transition-colors">
+            <PlayCircle size={15} />
+            {lang === 'bn' ? 'এখনই দেখুন' : 'Watch Now'}
           </span>
         </div>
       </div>
@@ -171,24 +163,22 @@ function FeaturedCard({ video, onClick }) {
 }
 
 export default function VideoArchive({ lang }) {
-  const [items, setItems] = useState([]);
+  const initialUrl = `${API_BASE}/api/youtube/latest?limit=${STEP}`;
+  const cachedInitial = getCached(initialUrl);
+  const [items, setItems] = useState(() => cachedInitial?.items || []);
   const [limit, setLimit] = useState(STEP);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedInitial);
   const [error, setError] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
 
-  const fetchVideos = useCallback(async (currentLimit) => {
-    setLoading(true);
+  const fetchVideos = useCallback(async (currentLimit, force = false) => {
+    const url = `${API_BASE}/api/youtube/latest?limit=${currentLimit}`;
+    if (force || !getCached(url)) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const res = await fetch(
-        `${API_BASE}/api/youtube/latest?limit=${currentLimit}`
-      );
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `Server error ${res.status}`);
-      }
-      const data = await res.json();
+      const data = await fetchJsonCached(url, { ttlMs: 5 * 60_000, force });
       setItems(data.items || []);
     } catch (err) {
       setError(err.message || 'Failed to load videos. Please try again.');
@@ -246,7 +236,7 @@ export default function VideoArchive({ lang }) {
           {error}
         </p>
         <button
-          onClick={() => fetchVideos(limit)}
+          onClick={() => fetchVideos(limit, true)}
           className="flex items-center gap-2 bg-brandRed text-white px-5 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition"
         >
           <RefreshCw size={15} />
@@ -292,9 +282,10 @@ export default function VideoArchive({ lang }) {
         </div>
 
         {featured && (
-          <div className="mb-10">
+          <div className="mb-8">
             <FeaturedCard
               video={featured}
+              lang={lang}
               onClick={setActiveVideo}
             />
           </div>
@@ -302,7 +293,7 @@ export default function VideoArchive({ lang }) {
 
         {rest.length > 0 && (
           <>
-            <h2 className="text-sm font-black text-muted-foreground uppercase tracking-widest mb-4">
+            <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">
               {lang === 'bn' ? 'আরও ভিডিও' : 'More Videos'}
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -310,6 +301,7 @@ export default function VideoArchive({ lang }) {
                 <VideoCard
                   key={video.videoId}
                   video={video}
+                  lang={lang}
                   onClick={setActiveVideo}
                 />
               ))}
