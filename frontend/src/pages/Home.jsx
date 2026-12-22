@@ -171,8 +171,8 @@ export default function Home({ lang }) {
 
       {/* Category Filter Buttons */}
       <section>
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <span className="text-sm font-bold text-muted-foreground mr-1 shrink-0">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <span className="text-xs sm:text-sm font-bold text-muted-foreground mr-0.5 shrink-0">
             {t.categories}
           </span>
           <button
@@ -181,7 +181,7 @@ export default function Home({ lang }) {
               setNewsList(allNews);
               setVisibleCount(INITIAL_COUNT);
             }}
-            className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
+            className={`h-9 sm:h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all ${
               selectedCategory === null
                 ? 'bg-brandRed text-white shadow-sm'
                 : 'bg-card border border-border text-foreground hover:border-brandRed hover:text-brandRed'
@@ -193,7 +193,7 @@ export default function Home({ lang }) {
             <button
               key={category}
               onClick={() => handleCategoryClick(category)}
-              className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
+              className={`h-9 sm:h-8 px-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 active:scale-95 transition-all ${
                 selectedCategory === category
                   ? 'bg-brandRed text-white shadow-sm'
                   : 'bg-card border border-border text-foreground hover:border-brandRed hover:text-brandRed'
@@ -230,7 +230,7 @@ export default function Home({ lang }) {
             {/* Lead Story — clean 16:9 horizontal split card */}
             <Link
               to={`/news/${newsList[0]._id}`}
-              className="group grid grid-cols-1 lg:grid-cols-12 bg-card border border-border rounded-xl overflow-hidden shadow-xs hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
+              className="group grid grid-cols-1 lg:grid-cols-12 bg-card border border-border rounded-xl overflow-hidden shadow-xs hover:border-brandRed/40 hover:shadow-md active:scale-[0.995] transition-all duration-200"
             >
               <div className="lg:col-span-7 aspect-video overflow-hidden bg-muted">
                 <img
@@ -287,12 +287,12 @@ export default function Home({ lang }) {
 
             {/* Uniform 3-Column News Grid */}
             {newsList.length > 1 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 {newsList.slice(1, visibleCount).map((news) => (
                   <Link
                     key={news._id}
                     to={`/news/${news._id}`}
-                    className="group flex flex-col overflow-hidden rounded-xl shadow-xs bg-card border border-border hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
+                    className="group flex flex-col overflow-hidden rounded-xl shadow-xs bg-card border border-border hover:border-brandRed/40 hover:shadow-md active:scale-[0.99] transition-all duration-200"
                   >
                     <div className="overflow-hidden shrink-0 aspect-video bg-muted">
                       <img

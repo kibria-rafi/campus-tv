@@ -21,33 +21,44 @@ function SkeletonCard() {
 }
 
 function VideoModal({ video, onClose }) {
-  // Close on backdrop click or Escape key
+  // Close on backdrop click or Escape key, and lock background scroll
   useEffect(() => {
     const handler = (e) => e.key === 'Escape' && onClose();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handler);
+    };
   }, [onClose]);
 
   if (!video) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4"
       onClick={onClose}
     >
       <div
         className="relative w-full max-w-4xl bg-background rounded-2xl overflow-hidden shadow-2xl border border-border"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          onClick={onClose}
-          aria-label="Close player"
-          className="absolute top-3 right-3 z-10 bg-card/80 hover:bg-card text-foreground rounded-full p-1.5 border border-border transition"
-        >
-          <X size={20} />
-        </button>
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-muted/50 border-b border-border">
+          <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+            {video.title}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close player"
+            className="h-9 w-9 inline-flex items-center justify-center bg-card hover:bg-muted text-foreground rounded-lg border border-border active:scale-95 transition shrink-0"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-        <div className="aspect-video w-full">
+        <div className="aspect-video w-full bg-black">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
             title={video.title}
@@ -57,20 +68,13 @@ function VideoModal({ video, onClose }) {
           />
         </div>
 
-        <div className="px-5 py-4">
-          <p className="text-base font-bold text-foreground leading-snug line-clamp-2">
-            {video.title}
-          </p>
-          {video.publishedAt && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {new Date(video.publishedAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
+        {video.publishedAt && (
+          <div className="px-4 py-2.5 border-t border-border">
+            <p className="text-xs text-muted-foreground">
+              {formatDate(video.publishedAt, 'en', 'long')}
             </p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -296,7 +300,7 @@ export default function VideoArchive({ lang }) {
             <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">
               {lang === 'bn' ? 'আরও ভিডিও' : 'More Videos'}
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
               {rest.map((video) => (
                 <VideoCard
                   key={video.videoId}

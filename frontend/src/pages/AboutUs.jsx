@@ -48,7 +48,7 @@ function Field({ label, error, children }) {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-border bg-muted/40 focus:bg-background text-foreground px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
+  'w-full rounded-lg border border-border bg-muted/40 focus:bg-background text-foreground px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
 
 function MapCard({ lang }) {
   const [embedFailed, setEmbedFailed] = useState(false);
@@ -554,7 +554,7 @@ export default function AboutUs({ lang }) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-11 flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 active:scale-[0.99] text-white px-5 py-2.5 rounded-lg font-bold text-sm transition-all shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isLoading ? <Loader size="sm" /> : <Send size={16} />}
                 {lang === 'bn' ? 'বার্তা পাঠান' : 'Send Message'}

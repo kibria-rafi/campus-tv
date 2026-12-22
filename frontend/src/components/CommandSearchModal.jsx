@@ -66,14 +66,19 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
     [lang]
   );
 
-  // Focus input and reset query when opened
+  // Focus input, reset query, and lock background scroll when opened
   useEffect(() => {
     if (!isOpen) return;
     setQuery('');
     setResults([]);
     setActiveIndex(0);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const timer = setTimeout(() => inputRef.current?.focus(), 20);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [isOpen]);
 
   // Debounced live article suggestions while typing
@@ -184,7 +189,7 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 backdrop-blur-xs px-4 pt-[10vh] sm:pt-[14vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 backdrop-blur-xs px-2.5 sm:px-4 pt-3 sm:pt-[12vh]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -195,7 +200,7 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border">
+        <div className="flex items-center gap-2.5 px-3.5 sm:px-4 py-3 border-b border-border">
           <Search
             size={18}
             className="text-muted-foreground shrink-0"
@@ -211,9 +216,9 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
                 : 'Search news or jump to a page...'
             }
             aria-label={lang === 'bn' ? 'সংবাদ খুঁজুন' : 'Search news'}
-            className="flex-1 bg-transparent text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
-          {query && (
+          {query ? (
             <button
               type="button"
               onClick={() => {
@@ -221,9 +226,18 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
-              <X size={15} />
+              <X size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="sm:hidden h-8 w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <X size={17} />
             </button>
           )}
           <button
@@ -236,7 +250,7 @@ export default function CommandSearchModal({ isOpen, onClose, lang }) {
         </div>
 
         {/* Palette Body */}
-        <div className="max-h-[60vh] overflow-y-auto p-2 custom-scrollbar">
+        <div className="max-h-[70dvh] sm:max-h-[60vh] overflow-y-auto p-2 custom-scrollbar">
           {trimmedQuery ? (
             <div className="space-y-1">
               <button

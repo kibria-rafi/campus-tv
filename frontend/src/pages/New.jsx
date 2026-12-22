@@ -231,12 +231,12 @@ export default function New({ lang }) {
         {/* Editorial Section Tabs */}
         <nav
           aria-label={lang === 'bn' ? 'সংবাদ বিভাগ' : 'News sections'}
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-border -mb-px"
+          className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth border-b border-border -mb-px"
         >
           <button
             type="button"
             onClick={() => selectCategory(null)}
-            className={`px-3.5 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+            className={`min-h-10 px-3.5 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
               selectedCategory === null
                 ? 'border-brandRed text-brandRed font-bold'
                 : 'border-transparent text-muted-foreground hover:text-foreground font-medium'
@@ -251,7 +251,7 @@ export default function New({ lang }) {
                 key={category}
                 type="button"
                 onClick={() => selectCategory(category)}
-                className={`px-3.5 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                className={`min-h-10 px-3.5 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   active
                     ? 'border-brandRed text-brandRed font-bold'
                     : 'border-transparent text-muted-foreground hover:text-foreground font-medium'
@@ -417,12 +417,12 @@ export default function New({ lang }) {
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {gridStories.map((news) => (
                   <Link
                     key={news._id}
                     to={`/news/${news._id}`}
-                    className="group flex flex-col overflow-hidden rounded-xl bg-card border border-border hover:border-brandRed/40 hover:shadow-md transition-all duration-200"
+                    className="group flex flex-col overflow-hidden rounded-xl bg-card border border-border hover:border-brandRed/40 hover:shadow-md active:scale-[0.99] transition-all duration-200"
                   >
                     <div className="overflow-hidden shrink-0 aspect-video bg-muted">
                       <img
