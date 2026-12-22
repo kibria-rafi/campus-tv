@@ -75,7 +75,7 @@ export default function Login({ lang }) {
           </label>
           <input
             type="text"
-            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
+            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-base sm:text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
             placeholder="admin"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -88,7 +88,7 @@ export default function Login({ lang }) {
           </label>
           <input
             type="password"
-            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
+            className="w-full border border-border bg-muted/40 focus:bg-background text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 text-base sm:text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-brandRed transition"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -110,7 +110,7 @@ export default function Login({ lang }) {
         <button
           type="submit"
           disabled={loading}
-          className={`w-full bg-brandRed text-white font-semibold py-2.5 rounded-lg text-sm transition-colors flex items-center justify-center gap-2 shadow-xs ${
+          className={`min-h-11 w-full bg-brandRed text-white font-semibold py-2.5 rounded-lg text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-xs ${
             loading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-red-700'
           }`}
         >

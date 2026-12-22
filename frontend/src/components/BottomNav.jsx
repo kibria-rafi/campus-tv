@@ -23,7 +23,7 @@ export default function BottomNav({ lang }) {
     {
       path: '/about',
       icon: Info,
-      label: { bn: 'আমাদের সম্পর্কে', en: 'About Us' },
+      label: { bn: 'সম্পর্কে', en: 'About' },
     },
   ];
 
@@ -39,7 +39,7 @@ export default function BottomNav({ lang }) {
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-card/95 backdrop-blur-md border-t border-border shadow-[0_-4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.4)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-15 px-1.5 py-1 gap-1">
+      <div className="grid grid-cols-4 h-16 px-1.5 py-1 gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -49,8 +49,8 @@ export default function BottomNav({ lang }) {
               key={item.path}
               to={item.path}
               className={`
-                flex flex-col items-center justify-center gap-0.5 rounded-xl
-                transition-colors duration-150
+                relative flex flex-col items-center justify-center gap-0.5 rounded-xl
+                transition-all duration-150 active:scale-95
                 ${
                   active
                     ? 'text-brandRed bg-brandRed/10 font-bold'
@@ -58,6 +58,12 @@ export default function BottomNav({ lang }) {
                 }
               `}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-brandRed"
+                />
+              )}
               <Icon
                 size={20}
                 strokeWidth={active ? 2.4 : 1.9}

@@ -30,8 +30,8 @@ export default function Live({ lang = 'bn' }) {
 
   return (
     <section className="bg-background text-foreground flex flex-col">
-      <div className="w-full max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-5 grow">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-4 py-4 md:py-8 flex flex-col gap-4 md:gap-5 grow">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3.5 sm:gap-4">
           <div className="border-l-4 border-brandRed pl-3.5">
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               {lang === 'bn' ? 'লাইভ সম্প্রচার' : 'Live Broadcast'}
@@ -54,7 +54,7 @@ export default function Live({ lang = 'bn' }) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-border bg-card text-foreground hover:border-brandRed hover:text-brandRed transition-colors shadow-xs"
+                className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-full border border-border bg-card text-foreground hover:border-brandRed hover:text-brandRed active:scale-95 transition-all shadow-xs"
                 aria-label="Share live page"
                 title={lang === 'bn' ? 'শেয়ার করুন' : 'Share live page'}
               >

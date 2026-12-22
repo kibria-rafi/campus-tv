@@ -41,6 +41,7 @@ export default function Navbar({ lang, setLang }) {
       }
       if (event.key === 'Escape') {
         setIsLangOpen(false);
+        setIsOpen(false);
       }
     };
 
@@ -62,6 +63,16 @@ export default function Navbar({ lang, setLang }) {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isLangOpen]);
+
+  // Lock background scroll while mobile/tablet drawer is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   const toggleMobileMenu = () => {
     setIsOpen((prev) => !prev);
@@ -232,12 +243,23 @@ export default function Navbar({ lang, setLang }) {
               </span>
               {t.live}
             </Link>
+
+            {/* Tablet menu toggle (768px–1023px where desktop nav links are hidden) */}
+            <button
+              type="button"
+              className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted transition"
+              onClick={toggleMobileMenu}
+              aria-label="Toggle menu"
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
 
-          <div className="flex md:hidden items-center gap-1.5">
+          <div className="flex md:hidden items-center gap-1">
             <Link
               to="/live"
-              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-bold uppercase tracking-wide bg-brandRed hover:bg-red-700 text-white shadow-xs whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-bold uppercase tracking-wide bg-brandRed hover:bg-red-700 active:scale-95 text-white shadow-xs whitespace-nowrap transition-all"
             >
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
@@ -247,26 +269,48 @@ export default function Navbar({ lang, setLang }) {
             </Link>
 
             <button
+              type="button"
+              onClick={() => {
+                closeMobileMenu();
+                setIsCommandOpen(true);
+              }}
+              aria-label={t.search}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground/80 hover:text-foreground hover:bg-muted active:scale-95 transition"
+            >
+              <Search size={18} />
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground/80 hover:text-foreground hover:bg-muted transition"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground/80 hover:text-foreground hover:bg-muted active:scale-95 transition"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
             <button
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground/80 hover:text-foreground hover:bg-muted transition"
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground/80 hover:text-foreground hover:bg-muted active:scale-95 transition"
               onClick={toggleMobileMenu}
               aria-label="Toggle menu"
+              aria-expanded={isOpen}
             >
               {isOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
           </div>
         </div>
+      </div>
 
-        {isOpen && (
-          <div className="lg:hidden bg-popover text-popover-foreground border-t border-border pb-6 shadow-xl">
-            <div className="flex flex-col mt-2 px-4 text-foreground">
+      {isOpen && (
+        <>
+          <div
+            className="lg:hidden fixed inset-0 top-14 md:top-16 z-40 bg-black/45 backdrop-blur-xs"
+            onClick={closeMobileMenu}
+            aria-hidden="true"
+          />
+          <div className="lg:hidden fixed left-0 right-0 top-14 md:top-16 z-50 max-h-[calc(100dvh-3.5rem)] md:max-h-[calc(100dvh-4rem)] overflow-y-auto bg-popover text-popover-foreground border-b border-border pb-6 shadow-2xl">
+            <div className="flex flex-col mt-1 px-4 text-foreground">
               {navLinks.map((item) => (
                 <NavLink
                   key={item.to}
@@ -274,7 +318,7 @@ export default function Navbar({ lang, setLang }) {
                   end={item.end}
                   onClick={closeMobileMenu}
                   className={({ isActive }) =>
-                    `py-3.5 border-b border-border text-base font-semibold transition-colors ${
+                    `min-h-12 flex items-center border-b border-border text-base font-semibold active:bg-muted/60 transition-colors ${
                       isActive
                         ? 'text-brandRed'
                         : 'text-foreground hover:text-brandRed'
@@ -292,9 +336,9 @@ export default function Navbar({ lang, setLang }) {
                   setIsCommandOpen(true);
                 }}
                 aria-label={t.search}
-                className="flex items-center justify-between py-3.5 border-b border-border hover:text-brandRed text-base font-semibold text-left"
+                className="min-h-12 flex items-center justify-between border-b border-border hover:text-brandRed text-base font-semibold text-left active:bg-muted/60"
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2.5">
                   <Search size={17} />
                   <span>{t.search}</span>
                 </span>
@@ -303,7 +347,7 @@ export default function Navbar({ lang, setLang }) {
                 </span>
               </button>
 
-              <div className="flex items-center justify-between w-full py-3.5 border-b border-border">
+              <div className="min-h-12 flex items-center justify-between w-full py-2 border-b border-border">
                 <div className="flex items-center gap-2.5 text-base font-semibold">
                   <Globe
                     size={16}
@@ -322,7 +366,7 @@ export default function Navbar({ lang, setLang }) {
                           setLang(item.code);
                           closeMobileMenu();
                         }}
-                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                           active
                             ? 'bg-card text-brandRed shadow-xs'
                             : 'text-muted-foreground hover:text-foreground'
@@ -336,12 +380,12 @@ export default function Navbar({ lang, setLang }) {
               </div>
             </div>
 
-            <div className="mt-5 px-4 space-y-2.5">
+            <div className="mt-5 px-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Link
                 to="/campus-radio"
                 onClick={closeMobileMenu}
                 aria-label="Campus Radio"
-                className="flex items-center justify-center gap-2 bg-primary text-primary-foreground py-2.5 rounded-lg w-full font-semibold"
+                className="min-h-11 flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl w-full font-semibold active:scale-[0.98] transition-transform"
               >
                 <img
                   src={fmIcon}
@@ -354,15 +398,15 @@ export default function Navbar({ lang, setLang }) {
               <Link
                 to="/live"
                 onClick={closeMobileMenu}
-                className="flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 text-white py-2.5 rounded-lg w-full font-bold uppercase tracking-wide transition-colors"
+                className="min-h-11 flex items-center justify-center gap-2 bg-brandRed hover:bg-red-700 text-white rounded-xl w-full font-bold uppercase tracking-wide active:scale-[0.98] transition-all"
               >
                 <Radio size={18} />
                 {t.live}
               </Link>
             </div>
           </div>
-        )}
-      </div>
+        </>
+      )}
     </nav>
     <CommandSearchModal
       isOpen={isCommandOpen}

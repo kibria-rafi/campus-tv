@@ -73,7 +73,7 @@ function ShareActions({
   showPrint = true,
 }) {
   const iconBtnCls =
-    'h-8 w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors';
+    'h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground active:scale-95 transition-all';
 
   return (
     <div className="flex items-center gap-1.5">
@@ -538,8 +538,8 @@ export default function NewsDetails({ lang }) {
               </p>
             )}
 
-            {/* Unified Byline + Typography & Share Bar */}
-            <div className="my-6 py-3.5 border-y border-border flex flex-wrap items-center justify-between gap-4">
+            {/* Unified Byline + Share Bar */}
+            <div className="my-5 sm:my-6 py-3.5 border-y border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
               {/* Byline */}
               <div className="flex items-center gap-3 min-w-0">
                 <div className="h-9 w-9 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
@@ -601,7 +601,7 @@ export default function NewsDetails({ lang }) {
                     alt={pickLang(news.title, lang)}
                     fetchPriority="high"
                     decoding="async"
-                    className="w-full h-auto max-h-[540px] object-cover"
+                    className="w-full h-auto max-h-[260px] sm:max-h-[440px] lg:max-h-[540px] object-cover"
                     onError={handleImageError}
                   />
                 </div>

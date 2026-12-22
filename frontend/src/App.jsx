@@ -81,7 +81,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <div className="bg-background text-foreground min-h-screen font-sans flex flex-col">
+      <div className="bg-background text-foreground min-h-dvh font-sans flex flex-col">
         <Navbar
           lang={lang}
           setLang={setLang}
@@ -104,7 +104,7 @@ function App() {
             <Route
               path="*"
               element={
-                <main className="container mx-auto px-4 py-4 md:py-6 pb-8 grow">
+                <main className="container mx-auto px-3.5 sm:px-4 py-4 md:py-6 pb-8 grow">
                   <Routes>
                     <Route
                       path="/"
@@ -164,7 +164,7 @@ function App() {
             />
           </Routes>
         </Suspense>
-        <div className="pb-16 md:pb-0">
+        <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <Footer lang={lang} />
         </div>
         <BottomNav lang={lang} />

@@ -32,23 +32,23 @@ export default function Ticker({ lang, newsList }) {
   if (marqueeItems.length === 0) return null;
 
   return (
-    <div className="bg-brandRed text-white flex items-center overflow-hidden h-10 rounded-lg shadow-sm w-full">
-      <div className="bg-neutral-900 px-3.5 sm:px-4 h-full flex items-center gap-2 font-bold text-xs sm:text-sm tracking-wide z-20 whitespace-nowrap shrink-0">
-        <span className="h-2 w-2 rounded-full bg-brandRed animate-pulse shrink-0" />
+    <div className="bg-brandRed text-white flex items-center overflow-hidden h-9 sm:h-10 rounded-lg shadow-sm w-full">
+      <div className="bg-neutral-900 px-2.5 sm:px-4 h-full flex items-center gap-1.5 sm:gap-2 font-bold text-[11px] sm:text-sm tracking-wide z-20 whitespace-nowrap shrink-0">
+        <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-brandRed animate-pulse shrink-0" />
         <span>{label}</span>
       </div>
       <div className="flex-1 overflow-hidden relative flex items-center h-full">
         <div
-          className="animate-scroll flex items-center gap-10 w-max px-8"
+          className="animate-scroll flex items-center gap-8 sm:gap-10 w-max px-6 sm:px-8"
           style={{ '--marquee-duration': marqueeDuration }}
         >
           {marqueeItems.map((news, idx) => (
             <Link
               key={`${news._id}-${idx}`}
               to={`/news/${news._id}`}
-              className="text-sm font-semibold whitespace-nowrap hover:underline underline-offset-4 flex items-center shrink-0"
+              className="text-xs sm:text-sm font-semibold whitespace-nowrap hover:underline underline-offset-4 flex items-center shrink-0"
             >
-              <span className="text-white/60 mr-3 text-xs">●</span>
+              <span className="text-white/60 mr-2.5 sm:mr-3 text-[10px] sm:text-xs">●</span>
               {pickLang(news.title, lang)}
             </Link>
           ))}
