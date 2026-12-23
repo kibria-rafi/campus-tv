@@ -1,9 +1,18 @@
 import { Link } from 'react-router-dom';
 import { Radio, Tv, ArrowRight } from 'lucide-react';
 import fmIcon from '../assets/fm.png';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function CampusRadio({ lang }) {
   const isBn = lang === 'bn';
+
+  usePageMeta({
+    title: 'Campus Radio',
+    description: isBn
+      ? 'ক্যাম্পাস রেডিও — শিক্ষার্থীদের সরাসরি অডিও স্ট্রিমিং ও বিশেষ অনুষ্ঠানমালা শীঘ্রই আসছে।'
+      : 'Campus Radio — live student audio streaming and campus shows launching soon on Campus TV.',
+    path: '/campus-radio',
+  });
 
   return (
     <div className="flex items-center justify-center min-h-[65vh] px-4 py-8">

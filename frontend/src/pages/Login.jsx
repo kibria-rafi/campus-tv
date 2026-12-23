@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function Login({ lang }) {
   const [username, setUsername] = useState('');
@@ -10,6 +11,12 @@ export default function Login({ lang }) {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const isBn = lang === 'bn';
+
+  usePageMeta({
+    title: isBn ? 'অ্যাডমিন লগইন' : 'Admin Login',
+    path: '/admin',
+    robots: 'noindex, nofollow',
+  });
 
   const handleLogin = async (e) => {
     e.preventDefault();

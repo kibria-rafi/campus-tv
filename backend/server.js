@@ -20,6 +20,7 @@ const adminRoutes = require('./routes/admin');
 const contactRoutes = require('./routes/contact');
 const streamRoutes = require('./routes/stream');
 const youtubeRoutes = require('./routes/youtube');
+const seoRoutes = require('./routes/seo');
 
 const app = express();
 const server = http.createServer(app);
@@ -80,7 +81,9 @@ app.use('/api/news', newsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/youtube', youtubeRoutes);
+app.use('/api/seo', seoRoutes);
 app.use('/api', streamRoutes);
+app.use('/', seoRoutes);
 
 // ── Global Error Handler ───────────────────────────────────────────────────
 // eslint-disable-next-line no-unused-vars
