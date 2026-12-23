@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { FaFacebookF, FaWhatsapp } from 'react-icons/fa';
 import { API_BASE } from '../config/api';
-import { pickLang } from '../utils/lang';
+import { pickLang, stripHtml } from '../utils/lang';
 import {
   CATEGORY_LABELS,
   getCategoryLabel,
@@ -21,6 +21,7 @@ import {
   formatDate,
   estimateReadTime,
 } from '../utils/categories';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 
 function ArticleSkeleton() {
   return (
@@ -348,6 +349,69 @@ export default function NewsDetails({ lang }) {
     [descriptionHtml, lang]
   );
 
+  const articleTitle = news ? pickLang(news.title, lang) : '';
+  const articleSubtitle = news ? pickLang(news.subtitle, lang) : '';
+  const articleSummary = useMemo(() => {
+    if (articleSubtitle) return articleSubtitle.slice(0, 160);
+    const plain = stripHtml(descriptionHtml);
+    return plain ? plain.slice(0, 160) : '';
+  }, [articleSubtitle, descriptionHtml]);
+
+  const articleJsonLd = useMemo(() => {
+    if (!news) return null;
+    const sectionName = news.category
+      ? getCategoryLabel(news.category, 'en')
+      : news.categories?.[0] || 'Campus News';
+    const wordCount = stripHtml(descriptionHtml)
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const articleUrl = `${SITE_URL}/news/${news._id}`;
+
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'NewsArticle',
+          mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+          headline: articleTitle,
+          description: articleSummary,
+          image: news.image ? [news.image] : [`${SITE_URL}/logo.png`],
+          datePublished: news.createdAt,
+          dateModified: news.updatedAt || news.createdAt,
+          inLanguage: lang === 'bn' ? 'bn-BD' : 'en-US',
+          articleSection: sectionName,
+          wordCount,
+          author: {
+            '@type': news.reporterName ? 'Person' : 'Organization',
+            name: (news.reporterName || '').trim() || 'Campus TV Desk',
+          },
+          publisher: { '@id': `${SITE_URL}/#organization` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'News', item: `${SITE_URL}/news` },
+            { '@type': 'ListItem', position: 3, name: articleTitle, item: articleUrl },
+          ],
+        },
+      ],
+    };
+  }, [news, articleTitle, articleSummary, descriptionHtml, lang]);
+
+  usePageMeta({
+    title: articleTitle || (lang === 'bn' ? 'সংবাদ' : 'News Article'),
+    description: articleSummary,
+    path: `/news/${id}`,
+    image: news?.image || undefined,
+    type: news ? 'article' : 'website',
+    robots: !loading && !news ? 'noindex, nofollow' : undefined,
+    publishedTime: news?.createdAt,
+    modifiedTime: news?.updatedAt || news?.createdAt,
+    section: news?.category ? getCategoryLabel(news.category, 'en') : undefined,
+    jsonLd: articleJsonLd,
+  });
+
   if (loading) {
     return <ArticleSkeleton />;
   }
@@ -550,7 +614,11 @@ export default function NewsDetails({ lang }) {
                     {reporterDisplay}
                   </p>
                   <div className="flex items-center gap-x-1.5 text-[11px] sm:text-xs text-muted-foreground mt-0.5 truncate">
-                    {formattedDate && <time className="shrink-0">{formattedDate}</time>}
+                    {formattedDate && (
+                      <time dateTime={news.createdAt} className="shrink-0">
+                        {formattedDate}
+                      </time>
+                    )}
                     {formattedTime && (
                       <span className="hidden sm:inline shrink-0">
                         · {formattedTime}

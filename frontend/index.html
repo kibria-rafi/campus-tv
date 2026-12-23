@@ -1,34 +1,93 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="shortcut icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="canonical" href="https://campustv.ac/" />
   <link rel="preload" href="/fonts/solaimanlipi-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/solaimanlipi-bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#E30613" />
-  <title>Campus TV — University Broadcasting Platform</title>
-  <meta name="description" content="Official live TV broadcasting and campus news publication platform of Daffodil International University. Watch live streams, breaking updates, and video archives." />
+  <meta name="theme-color" content="#ed1c24" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <title>Campus TV — University Broadcasting Platform &amp; Campus News</title>
+  <meta name="description" content="Campus TV is a student-driven live TV broadcasting and digital newsroom platform delivering breaking campus news, live streams, university events, and video archives in Bengali and English." />
+  <meta name="keywords" content="Campus TV, ক্যাম্পাস টিভি, Bangladesh university news, campus broadcasting, live campus TV, student journalism, DIU Campus TV" />
 
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Campus TV" />
+  <meta property="og:locale" content="bn_BD" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://campustv.ac/" />
-  <meta property="og:title" content="Campus TV — University Broadcasting Platform" />
+  <meta property="og:title" content="Campus TV — University Broadcasting Platform &amp; Campus News" />
   <meta property="og:description" content="Watch Campus TV live — breaking campus news, live events, university updates, and video archives." />
   <meta property="og:image" content="https://campustv.ac/logo.png" />
 
-  <!-- Twitter Card -->
+  <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://campustv.ac/" />
-  <meta name="twitter:title" content="Campus TV — University Broadcasting Platform" />
+  <meta name="twitter:title" content="Campus TV — University Broadcasting Platform &amp; Campus News" />
   <meta name="twitter:description" content="Watch Campus TV live — breaking campus news, live events, university updates, and video archives." />
   <meta name="twitter:image" content="https://campustv.ac/logo.png" />
+
+  <!-- Global Structured Data (NewsMediaOrganization + WebSite SearchAction) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "NewsMediaOrganization",
+          "@id": "https://campustv.ac/#organization",
+          "name": "Campus TV",
+          "alternateName": "ক্যাম্পাস টিভি",
+          "url": "https://campustv.ac/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://campustv.ac/logo.png"
+          },
+          "email": "info@campustv.ac",
+          "description": "Campus TV is a student-driven media and broadcasting platform capturing campus news, live streams, youth programs, and university events in Bengali and English.",
+          "sameAs": [
+            "https://www.youtube.com/@CampusTVofficial",
+            "https://www.facebook.com/www.campustv.ac/",
+            "https://www.instagram.com/campustv.ac",
+            "https://www.tiktok.com/@campustv.ac"
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "editorial",
+            "email": "info@campustv.ac",
+            "availableLanguage": ["Bengali", "English"]
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://campustv.ac/#website",
+          "url": "https://campustv.ac/",
+          "name": "Campus TV",
+          "alternateName": "ক্যাম্পাস টিভি",
+          "inLanguage": ["bn-BD", "en-US"],
+          "publisher": {
+            "@id": "https://campustv.ac/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://campustv.ac/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+  </script>
 
   <!-- Anti-flicker: apply saved theme before React mounts (defaults to light) -->
   <script>
@@ -47,6 +106,23 @@
 
 <body>
   <div id="root"></div>
+  <noscript>
+    <main style="max-width:720px;margin:2rem auto;padding:1rem;font-family:sans-serif;line-height:1.6;">
+      <h1>Campus TV — University Broadcasting Platform</h1>
+      <p>Campus TV is a student-driven digital media platform covering campus news, live TV broadcasts, university events, and video archives in Bengali and English.</p>
+      <nav aria-label="Primary links">
+        <ul>
+          <li><a href="https://campustv.ac/">Home</a></li>
+          <li><a href="https://campustv.ac/news">Newsroom (All News)</a></li>
+          <li><a href="https://campustv.ac/live">Live Broadcast</a></li>
+          <li><a href="https://campustv.ac/video">Video Archive</a></li>
+          <li><a href="https://campustv.ac/about">About Campus TV</a></li>
+          <li><a href="https://campustv.ac/contact">Contact</a></li>
+          <li><a href="https://campustv.ac/llms.txt">AI / LLM Site Summary (llms.txt)</a></li>
+        </ul>
+      </nav>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

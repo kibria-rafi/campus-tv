@@ -11,6 +11,7 @@ import {
   formatDate,
 } from '../utils/categories';
 import { fetchJsonCached, getCached } from '../utils/apiCache';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 
 const PAGE_SIZE = 13; // 1 lead + 3 top stories + 9 grid cards (3x3)
 
@@ -195,6 +196,48 @@ export default function New({ lang }) {
     ? CATEGORY_LABELS[selectedCategory]?.[lang] || selectedCategory
     : t.allNews;
 
+  const newsroomJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${activeHeading} — Campus TV`,
+      url: selectedCategory
+        ? `${SITE_URL}/news?category=${encodeURIComponent(selectedCategory)}`
+        : `${SITE_URL}/news`,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'News', item: `${SITE_URL}/news` },
+          ...(selectedCategory
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: activeHeading,
+                  item: `${SITE_URL}/news?category=${encodeURIComponent(selectedCategory)}`,
+                },
+              ]
+            : []),
+        ],
+      },
+    }),
+    [activeHeading, selectedCategory]
+  );
+
+  usePageMeta({
+    title: activeHeading,
+    description:
+      lang === 'bn'
+        ? `ক্যাম্পাস টিভির ${activeHeading} — সর্বশেষ ক্যাম্পাস সংবাদ, প্রতিবেদন এবং আপডেট।`
+        : `Read the latest ${activeHeading} from Campus TV — verified campus reporting, student stories, and university updates.`,
+    path: selectedCategory
+      ? `/news?category=${encodeURIComponent(selectedCategory)}`
+      : '/news',
+    jsonLd: newsroomJsonLd,
+  });
+
   const leadStory = newsList[0] || null;
   const topStories = newsList.length >= 2 ? newsList.slice(1, 4) : [];
   const gridStories = newsList.length > 4 ? newsList.slice(4) : [];
@@ -320,7 +363,7 @@ export default function New({ lang }) {
                       <span className="text-muted-foreground/50">·</span>
                     )}
                     {leadStory.createdAt && (
-                      <time className="text-muted-foreground">
+                      <time dateTime={leadStory.createdAt} className="text-muted-foreground">
                         {formatDate(leadStory.createdAt, lang, 'long')}
                       </time>
                     )}
@@ -373,7 +416,7 @@ export default function New({ lang }) {
                               <span className="text-muted-foreground/50">·</span>
                             )}
                             {story.createdAt && (
-                              <time className="text-muted-foreground">
+                              <time dateTime={story.createdAt} className="text-muted-foreground">
                                 {formatDate(story.createdAt, lang)}
                               </time>
                             )}
@@ -446,7 +489,7 @@ export default function New({ lang }) {
                           <span className="text-muted-foreground/50">·</span>
                         )}
                         {news.createdAt && (
-                          <time className="text-muted-foreground">
+                          <time dateTime={news.createdAt} className="text-muted-foreground">
                             {formatDate(news.createdAt, lang)}
                           </time>
                         )}

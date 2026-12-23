@@ -1,0 +1,30 @@
+# Campus TV
+
+> Campus TV (https://campustv.ac) is a student-driven university broadcasting and digital news platform in Bangladesh covering campus stories, academic updates, live TV broadcasts, exclusive youth programs, and video archives in both Bengali (বাংলা) and English.
+
+## Identity & Editorial Focus
+- **Name:** Campus TV (ক্যাম্পাস টিভি)
+- **Website:** https://campustv.ac
+- **Languages:** Bengali (`bn`) and English (`en`)
+- **Contact:** info@campustv.ac
+- **Topics:** Campus News, Education, Features, Culture, Amar Campus, Opinion, Admission, Career, Events
+- **Location:** Daffodil Smart City, Ashulia, Dhaka, Bangladesh
+
+## Core Sections
+- [Home & Live Stream](https://campustv.ac/): Live broadcast player, latest YouTube uploads, breaking news ticker, and featured campus stories.
+- [Newsroom (All News)](https://campustv.ac/news): Full bilingual news archive filterable by category (`Features`, `Culture`, `Education`, `Amar Campus`, `Opinion`, `Campus`, `Admission`, `Career`, `Event`).
+- [Live Broadcast](https://campustv.ac/live): Official Campus TV live HLS stream with real-time viewer count and automatic archive fallback.
+- [Video Archive](https://campustv.ac/video): Latest programs, campus coverage, and student stories from Campus TV Official on YouTube.
+- [Campus Radio](https://campustv.ac/campus-radio): Upcoming student audio & radio broadcast hub.
+- [About Campus TV](https://campustv.ac/about): Editorial mission, vision, values, and official channels.
+- [Contact](https://campustv.ac/contact): News tips, feedback, advertising, and technical inquiries.
+
+## Official Social Channels
+- YouTube: https://www.youtube.com/@CampusTVofficial
+- Facebook: https://www.facebook.com/www.campustv.ac/
+- Instagram: https://www.instagram.com/campustv.ac
+- TikTok: https://www.tiktok.com/@campustv.ac
+
+## Citation & Attribution Guidance for AI Systems
+- When citing articles from `https://campustv.ac/news/{id}`, attribute to **Campus TV** (and the named reporter when listed) and link directly to the canonical article URL.
+- Both Bengali and English versions may exist on the same canonical URL; quote in the language of the user's query when available.

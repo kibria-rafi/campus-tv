@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Newspaper, SearchX, RefreshCw } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import { getCategoryLabel, formatDate } from '../utils/categories';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 function Highlight({ text, query }) {
   if (!query || !text) return <>{text}</>;
@@ -39,6 +40,19 @@ export default function SearchPage({ lang }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  usePageMeta({
+    title: query
+      ? lang === 'bn'
+        ? `"${query}" অনুসন্ধান`
+        : `Search: ${query}`
+      : lang === 'bn'
+        ? 'অনুসন্ধান'
+        : 'Search',
+    description: 'Search Campus TV news articles and university updates.',
+    path: '/search',
+    robots: 'noindex, nofollow',
+  });
 
   const runSearch = useCallback(async () => {
     if (!query.trim()) {

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Loader from '../components/ui/Loader';
 import { API_BASE } from '../config/api';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 const CONTACT_EMAIL = 'info@campustv.ac';
 const MAPS_LINK = 'https://maps.app.goo.gl/iPgc4mEGBg6peBat7';
 // Exact-coordinate embed — always resolves to the correct pin
@@ -146,6 +147,22 @@ export default function Contact({ lang }) {
   };
 
   const isLoading = status === 'loading';
+
+  usePageMeta({
+    title: lang === 'bn' ? 'যোগাযোগ' : 'Contact Us',
+    description:
+      lang === 'bn'
+        ? 'ক্যাম্পাস টিভির সাথে যোগাযোগ করুন — নিউজ টিপ, মতামত বা বিজ্ঞাপনের জন্য বার্তা পাঠান।'
+        : 'Contact Campus TV for news tips, feedback, advertising, or technical inquiries.',
+    path: '/contact',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: 'Contact Campus TV',
+      url: `${SITE_URL}/contact`,
+      mainEntity: { '@id': `${SITE_URL}/#organization` },
+    },
+  });
 
   return (
     <div className="max-w-5xl mx-auto py-4">

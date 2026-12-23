@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Share2 } from 'lucide-react';
 import LivePlayer from '../components/LivePlayer';
 import LiveViewerBadge from '../components/LiveViewerBadge';
 import { useLiveViewers } from '../hooks/useLiveViewers';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 
 const LIVE_SHARE_URL = 'https://campustv.ac/live';
 
@@ -10,6 +11,30 @@ export default function Live({ lang = 'bn' }) {
   const { count, status } = useLiveViewers();
   const [shareMsg, setShareMsg] = useState('');
   const [streamMode, setStreamMode] = useState('live');
+
+  const liveJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'BroadcastEvent',
+      name: 'Campus TV Live Broadcast',
+      description:
+        'Watch Campus TV live — breaking campus news, university events, and official student broadcasts.',
+      isLiveBroadcast: streamMode === 'live',
+      url: `${SITE_URL}/live`,
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    }),
+    [streamMode]
+  );
+
+  usePageMeta({
+    title: lang === 'bn' ? 'লাইভ সম্প্রচার' : 'Live Broadcast',
+    description:
+      lang === 'bn'
+        ? 'ক্যাম্পাস টিভি সরাসরি দেখুন — ব্রেকিং নিউজ, ক্যাম্পাস আপডেট ও বিশেষ অনুষ্ঠান।'
+        : 'Watch Campus TV live — breaking news, campus updates, university events, and live streams.',
+    path: '/live',
+    jsonLd: liveJsonLd,
+  });
 
   const handleShare = async () => {
     try {

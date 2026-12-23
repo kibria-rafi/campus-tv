@@ -14,6 +14,7 @@ import {
   formatDate,
 } from '../utils/categories';
 import { fetchJsonCached, getCached } from '../utils/apiCache';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const HOME_NEWS_URL = `${API_BASE}/api/news?limit=40&summary=1`;
 const INITIAL_COUNT = 10; // 1 horizontal lead story + 9 uniform grid cards (3x3)
@@ -69,6 +70,18 @@ export default function Home({ lang }) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const [selectedCategory, setSelectedCategory] = useState(null); // null = all categories
   const t = translations[lang];
+
+  usePageMeta({
+    title:
+      lang === 'bn'
+        ? 'ক্যাম্পাস টিভি — লাইভ টিভি ও ক্যাম্পাস সংবাদ'
+        : 'Campus TV — University Broadcasting Platform & Campus News',
+    description:
+      lang === 'bn'
+        ? 'ক্যাম্পাস টিভি সরাসরি দেখুন — সর্বশেষ ক্যাম্পাস সংবাদ, শিক্ষামূলক তথ্য, ইভেন্ট ও ভিডিও আর্কাইভ।'
+        : 'Watch Campus TV live — breaking campus news, student stories, university updates, and video archives.',
+    path: '/',
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -258,7 +271,7 @@ export default function Home({ lang }) {
                       <span className="text-muted-foreground/50">·</span>
                     )}
                     {newsList[0].createdAt && (
-                      <time className="text-muted-foreground">
+                      <time dateTime={newsList[0].createdAt} className="text-muted-foreground">
                         {formatDate(newsList[0].createdAt, lang, 'long')}
                       </time>
                     )}
@@ -318,7 +331,7 @@ export default function Home({ lang }) {
                           <span className="text-muted-foreground/50">·</span>
                         )}
                         {news.createdAt && (
-                          <time className="text-muted-foreground">
+                          <time dateTime={news.createdAt} className="text-muted-foreground">
                             {formatDate(news.createdAt, lang)}
                           </time>
                         )}

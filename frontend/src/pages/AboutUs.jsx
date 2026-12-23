@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
@@ -24,6 +24,7 @@ import {
 } from 'react-icons/fa';
 import Loader from '../components/ui/Loader';
 import { API_BASE } from '../config/api';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 
 const CONTACT_EMAIL = 'info@campustv.ac';
 const MAPS_LINK = 'https://maps.app.goo.gl/iPgc4mEGBg6peBat7';
@@ -160,6 +161,60 @@ export default function AboutUs({ lang }) {
   };
 
   const isLoading = status === 'loading';
+
+  const aboutJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'AboutPage',
+          name: 'About Campus TV',
+          url: `${SITE_URL}/about`,
+          mainEntity: { '@id': `${SITE_URL}/#organization` },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What is Campus TV?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Campus TV (campustv.ac) is a student-driven university broadcasting and digital news platform in Bangladesh covering campus news, live TV streams, academic updates, and student programs in Bengali and English.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How can I watch Campus TV live?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'You can watch Campus TV live directly at https://campustv.ac/live or on the homepage at https://campustv.ac/.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How do I contact Campus TV or submit a news tip?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'You can email info@campustv.ac or send a message using the contact form at https://campustv.ac/about or https://campustv.ac/contact.',
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    []
+  );
+
+  usePageMeta({
+    title: lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About Us',
+    description:
+      lang === 'bn'
+        ? 'ক্যাম্পাস টিভি হলো একটি শিক্ষার্থী-চালিত ডিজিটাল মিডিয়া ও সম্প্রচার প্ল্যাটফর্ম।'
+        : "Campus TV is a student-driven media platform capturing campus stories, live TV broadcasts, and youth talent.",
+    path: '/about',
+    jsonLd: aboutJsonLd,
+  });
 
   const aboutContent = {
     bn: {

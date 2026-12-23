@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { PlayCircle, X, AlertCircle, RefreshCw, Film } from 'lucide-react';
 import { API_BASE } from '../config/api';
 import { formatDate } from '../utils/categories';
 import { fetchJsonCached, getCached } from '../utils/apiCache';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
 
 const STEP = 12;
 const MAX = 50;
@@ -174,6 +175,42 @@ export default function VideoArchive({ lang }) {
   const [loading, setLoading] = useState(!cachedInitial);
   const [error, setError] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
+
+  const videoArchiveJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Video Archive — Campus TV',
+      url: `${SITE_URL}/video`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: items.slice(0, 12).map((v, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'VideoObject',
+            name: v.title,
+            description: v.description || v.title,
+            thumbnailUrl: v.thumbnail,
+            uploadDate: v.publishedAt,
+            embedUrl: `https://www.youtube-nocookie.com/embed/${v.videoId}`,
+            contentUrl: `https://www.youtube.com/watch?v=${v.videoId}`,
+          },
+        })),
+      },
+    }),
+    [items]
+  );
+
+  usePageMeta({
+    title: lang === 'bn' ? 'ভিডিও আর্কাইভ' : 'Video Archive',
+    description:
+      lang === 'bn'
+        ? 'Campus TV Official-এর সর্বশেষ ভিডিওসমূহ, ক্যাম্পাস প্রতিবেদন ও বিশেষ অনুষ্ঠান।'
+        : 'Watch the latest videos, campus reports, and exclusive programs from Campus TV Official.',
+    path: '/video',
+    jsonLd: videoArchiveJsonLd,
+  });
 
   const fetchVideos = useCallback(async (currentLimit, force = false) => {
     const url = `${API_BASE}/api/youtube/latest?limit=${currentLimit}`;
