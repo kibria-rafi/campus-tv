@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   LogOut,
   Send,
   Trash2,
   Edit3,
-  XCircle,
+  X,
   FileText,
   Radio,
   CheckCircle2,
@@ -14,10 +14,36 @@ import {
   Inbox,
   Upload,
   Loader2,
+  ExternalLink,
+  Search,
+  Bold,
+  Italic,
+  Underline,
+  List,
+  ListOrdered,
+  Quote,
+  Link2,
+  RemoveFormatting,
+  Eye,
+  EyeOff,
+  Image as ImageIcon,
+  Plus,
 } from 'lucide-react';
 import Loader from '../components/ui/Loader';
 import AdminMessages from '../components/AdminMessages';
 import { API_BASE } from '../config/api';
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  getCategoryLabel,
+  formatDate,
+} from '../utils/categories';
+import { usePageMeta } from '../hooks/usePageMeta';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+const inputCls =
+  'w-full rounded-lg border border-border bg-muted/40 focus:bg-background text-foreground px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brandRed placeholder:text-muted-foreground transition disabled:opacity-50';
 
 function ToolBtn({ onClick, title, children }) {
   return (
@@ -28,7 +54,8 @@ function ToolBtn({ onClick, title, children }) {
         onClick();
       }}
       title={title}
-      className="px-2 py-1 text-xs font-bold rounded hover:bg-card border border-transparent hover:border-border text-foreground transition-all select-none"
+      aria-label={title}
+      className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-md hover:bg-card border border-transparent hover:border-border text-foreground/80 hover:text-foreground active:scale-95 transition-all select-none shrink-0"
     >
       {children}
     </button>
@@ -42,6 +69,13 @@ function RichEditor({
   invalid = false,
 }) {
   const editorRef = useRef(null);
+  const [wordCount, setWordCount] = useState(() => {
+    const plain = (initialValue || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return plain ? plain.split(' ').length : 0;
+  });
 
   // Populate once on mount; key prop on parent handles re-init when editing id changes
   useEffect(() => {
@@ -51,86 +85,89 @@ function RichEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const updateHtml = (html) => {
+    const plain = (html || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    setWordCount(plain ? plain.split(' ').length : 0);
+    onChange(html);
+  };
+
   const exec = (cmd, value = null) => {
     editorRef.current?.focus();
     document.execCommand(cmd, false, value);
-    if (editorRef.current) onChange(editorRef.current.innerHTML);
+    if (editorRef.current) updateHtml(editorRef.current.innerHTML);
   };
 
   const handleLink = () => {
-    const url = window.prompt('Link URL:');
+    const url = window.prompt('Enter link URL (https://...):');
     if (url && url.trim()) exec('createLink', url.trim());
   };
 
   return (
     <div
-      className={`border-2 rounded-xl overflow-hidden transition-colors ${
+      className={`border rounded-xl overflow-hidden transition-colors bg-background ${
         invalid
-          ? 'border-red-500 focus-within:border-red-500'
-          : 'border-border focus-within:border-brandRed'
+          ? 'border-red-500 ring-1 ring-red-500/30'
+          : 'border-border focus-within:border-brandRed focus-within:ring-2 focus-within:ring-brandRed/20'
       }`}
     >
-      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-border bg-muted">
-        <ToolBtn
-          onClick={() => exec('bold')}
-          title="Bold"
-        >
-          <b>B</b>
-        </ToolBtn>
-        <ToolBtn
-          onClick={() => exec('italic')}
-          title="Italic"
-        >
-          <i>I</i>
-        </ToolBtn>
-        <ToolBtn
-          onClick={() => exec('underline')}
-          title="Underline"
-        >
-          <u>U</u>
-        </ToolBtn>
-        <span className="w-px h-4 bg-border mx-1 inline-block" />
-        <ToolBtn
-          onClick={() => exec('insertUnorderedList')}
-          title="Bullet list"
-        >
-          • List
-        </ToolBtn>
-        <ToolBtn
-          onClick={() => exec('insertOrderedList')}
-          title="Numbered list"
-        >
-          1. List
-        </ToolBtn>
-        <span className="w-px h-4 bg-border mx-1 inline-block" />
-        <ToolBtn
-          onClick={() => exec('formatBlock', 'blockquote')}
-          title="Blockquote"
-        >
-          ❝
-        </ToolBtn>
-        <ToolBtn
-          onClick={handleLink}
-          title="Insert link"
-        >
-          Link
-        </ToolBtn>
-        <span className="w-px h-4 bg-border mx-1 inline-block" />
-        <ToolBtn
-          onClick={() => exec('removeFormat')}
-          title="Clear formatting"
-        >
-          Clear
-        </ToolBtn>
+      <div className="flex items-center justify-between gap-2 px-2 py-1.5 border-b border-border bg-muted/50 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-0.5 shrink-0">
+          <ToolBtn onClick={() => exec('bold')} title="Bold">
+            <Bold size={15} />
+          </ToolBtn>
+          <ToolBtn onClick={() => exec('italic')} title="Italic">
+            <Italic size={15} />
+          </ToolBtn>
+          <ToolBtn onClick={() => exec('underline')} title="Underline">
+            <Underline size={15} />
+          </ToolBtn>
+          <span className="w-px h-4 bg-border mx-1 shrink-0" />
+          <ToolBtn
+            onClick={() => exec('insertUnorderedList')}
+            title="Bullet list"
+          >
+            <List size={15} />
+          </ToolBtn>
+          <ToolBtn
+            onClick={() => exec('insertOrderedList')}
+            title="Numbered list"
+          >
+            <ListOrdered size={15} />
+          </ToolBtn>
+          <span className="w-px h-4 bg-border mx-1 shrink-0" />
+          <ToolBtn
+            onClick={() => exec('formatBlock', 'blockquote')}
+            title="Blockquote"
+          >
+            <Quote size={15} />
+          </ToolBtn>
+          <ToolBtn onClick={handleLink} title="Insert link">
+            <Link2 size={15} />
+          </ToolBtn>
+          <span className="w-px h-4 bg-border mx-1 shrink-0" />
+          <ToolBtn
+            onClick={() => exec('removeFormat')}
+            title="Clear formatting"
+          >
+            <RemoveFormatting size={15} />
+          </ToolBtn>
+        </div>
+
+        <span className="text-[11px] font-medium text-muted-foreground pr-1.5 whitespace-nowrap shrink-0">
+          {wordCount} {wordCount === 1 ? 'word' : 'words'}
+        </span>
       </div>
+
       <div
         ref={editorRef}
         contentEditable
         suppressContentEditableWarning
-        onInput={(e) => onChange(e.currentTarget.innerHTML)}
+        onInput={(e) => updateHtml(e.currentTarget.innerHTML)}
         data-placeholder={placeholder}
-        className="bn-editor-area min-h-[180px] p-4 outline-none text-foreground bg-background leading-relaxed"
-        style={{ fontFamily: "'SolaimanLipi', sans-serif" }}
+        className="bn-editor-area min-h-[170px] sm:min-h-[210px] p-3.5 sm:p-4 outline-none text-base sm:text-[15px] text-foreground bg-background leading-relaxed"
       />
     </div>
   );
@@ -138,43 +175,13 @@ function RichEditor({
 
 function FieldError({ children }) {
   if (!children) return null;
-
   return (
-    <p className="mt-2 text-xs font-semibold text-red-500 flex items-start gap-1.5">
-      <AlertCircle
-        size={13}
-        className="mt-0.5 shrink-0"
-      />
+    <p className="mt-1.5 text-xs font-medium text-red-500 flex items-start gap-1.5">
+      <AlertCircle size={13} className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </p>
   );
 }
-
-const CATEGORIES = [
-  'Features',
-  'Culture',
-  'Education',
-  'Amar Campus',
-  'Opinion',
-  'Campus',
-  'Admission',
-  'Career',
-  'Event',
-];
-
-const CATEGORY_LABELS = {
-  Features: { bn: 'ফিচার', en: 'Features' },
-  Culture: { bn: 'সংস্কৃতি', en: 'Culture' },
-  Education: { bn: 'শিক্ষা', en: 'Education' },
-  'Amar Campus': { bn: 'আমার ক্যাম্পাস', en: 'Amar Campus' },
-  Opinion: { bn: 'অপিনিয়ন', en: 'Opinion' },
-  Campus: { bn: 'ক্যাম্পাস', en: 'Campus' },
-  Admission: { bn: 'ভর্তি', en: 'Admission' },
-  Career: { bn: 'ক্যারিয়ার', en: 'Career' },
-  Event: { bn: 'ইভেন্ট', en: 'Event' },
-};
-
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const emptyForm = {
   titleBn: '',
@@ -193,12 +200,25 @@ const emptyForm = {
 };
 
 export default function AdminDashboard() {
+  usePageMeta({
+    title: 'Admin Studio',
+    path: '/dashboard',
+    robots: 'noindex, nofollow',
+  });
+
   const [news, setNews] = useState(emptyForm);
   const [imageFile, setImageFile] = useState(null);
   const [allNews, setAllNews] = useState([]);
   const [editingId, setEditingId] = useState(null);
-  const [activeTab, setActiveTab] = useState('news'); // 'news' | 'stream' | 'security' | 'messages'
+  const [activeTab, setActiveTab] = useState('news'); // 'news' | 'stream' | 'messages' | 'security'
+  const [composerLang, setComposerLang] = useState('bn'); // 'bn' | 'en'
+  const [mobileNewsView, setMobileNewsView] = useState('compose'); // 'compose' | 'manage'
   const [unreadCount, setUnreadCount] = useState(0);
+
+  // Content Manager filters & safe delete state
+  const [newsSearch, setNewsSearch] = useState('');
+  const [newsCategoryFilter, setNewsCategoryFilter] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   // Stream Settings tab state
   const [streamForm, setStreamForm] = useState({
@@ -206,10 +226,10 @@ export default function AdminDashboard() {
     backupM3u8: '',
   });
   const [streamSaving, setStreamSaving] = useState(false);
-  const [streamMsg, setStreamMsg] = useState(null); // { type: 'success'|'error', text }
+  const [streamMsg, setStreamMsg] = useState(null);
   const [validationError, setValidationError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [publishMsg, setPublishMsg] = useState(null); // { type: 'success'|'error', text }
+  const [publishMsg, setPublishMsg] = useState(null);
   const [isPublishing, setIsPublishing] = useState(false);
 
   // Change-password form state
@@ -218,7 +238,12 @@ export default function AdminDashboard() {
     newPassword: '',
     confirmPassword: '',
   });
-  const [pwMsg, setPwMsg] = useState(null); // { type: 'success'|'error', text }
+  const [showPw, setShowPw] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  });
+  const [pwMsg, setPwMsg] = useState(null);
   const [pwSubmitting, setPwSubmitting] = useState(false);
 
   const navigate = useNavigate();
@@ -226,6 +251,20 @@ export default function AdminDashboard() {
     localStorage.removeItem('adminToken');
     navigate('/admin');
   }, [navigate]);
+
+  // Live preview URL for newly selected image file
+  const localPreviewUrl = useMemo(() => {
+    if (!imageFile) return null;
+    return URL.createObjectURL(imageFile);
+  }, [imageFile]);
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    };
+  }, [localPreviewUrl]);
+
+  const coverPreviewSrc = localPreviewUrl || news.image || '';
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -236,31 +275,19 @@ export default function AdminDashboard() {
       });
       if (res.ok) {
         const data = await res.json();
-        setUnreadCount(data.count ?? 0);
+        setUnreadCount(data.count ?? data.unreadCount ?? 0);
       } else if (res.status === 401 || res.status === 403) {
         handleUnauthorized();
       }
     } catch (err) {
       console.error('[AdminDashboard] Failed to fetch unread count:', err);
-      // silent — badge stays at last known value
     }
   }, [handleUnauthorized]);
-
-  useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      handleUnauthorized();
-      return;
-    }
-    fetchNews();
-    fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 45_000);
-    return () => clearInterval(interval);
-  }, [fetchUnreadCount, handleUnauthorized]);
 
   const fetchStreamSettings = useCallback(async () => {
     try {
       const token = localStorage.getItem('adminToken');
+      if (!token) return;
       const res = await fetch(`${API_BASE}/api/admin/stream-settings`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -278,15 +305,28 @@ export default function AdminDashboard() {
     }
   }, [handleUnauthorized]);
 
-  const fetchNews = async () => {
+  const fetchNews = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/api/news`);
       const data = await res.json();
-      setAllNews(data);
+      setAllNews(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Fetch error:', err);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      handleUnauthorized();
+      return;
+    }
+    fetchNews();
+    fetchUnreadCount();
+    fetchStreamSettings();
+    const interval = setInterval(fetchUnreadCount, 45_000);
+    return () => clearInterval(interval);
+  }, [fetchNews, fetchUnreadCount, fetchStreamSettings, handleUnauthorized]);
 
   const handleSaveStreamSettings = async (e) => {
     e.preventDefault();
@@ -313,11 +353,11 @@ export default function AdminDashboard() {
       if (res.ok) {
         setStreamMsg({
           type: 'success',
-          text: 'Stream settings saved successfully!',
+          text: 'Stream settings saved successfully.',
         });
         setStreamForm({
-          primaryM3u8: data.primaryM3u8 || '',
-          backupM3u8: data.backupM3u8 || '',
+          primaryM3u8: data.primaryM3u8 ?? data.settings?.primaryM3u8 ?? '',
+          backupM3u8: data.backupM3u8 ?? data.settings?.backupM3u8 ?? '',
         });
       } else if (res.status === 401 || res.status === 403) {
         handleUnauthorized();
@@ -381,8 +421,7 @@ export default function AdminDashboard() {
     const hasEnBody = !isRichEmpty(news.descEn);
 
     if (!hasBnTitle && !hasEnTitle) {
-      errors.title =
-        'Title is required. অন্তত একটি ভাষায় শিরোনাম লিখুন।';
+      errors.title = 'Title is required. অন্তত একটি ভাষায় শিরোনাম লিখুন।';
     }
 
     if (!hasBnBody && !hasEnBody) {
@@ -395,8 +434,7 @@ export default function AdminDashboard() {
     }
 
     if (!hasBnTitle && hasBnBody) {
-      errors.title =
-        'বাংলা বিবরণ আছে কিন্তু বাংলা শিরোনাম নেই।';
+      errors.title = 'বাংলা বিবরণ আছে কিন্তু বাংলা শিরোনাম নেই।';
     }
 
     if (hasEnTitle && !hasEnBody) {
@@ -404,12 +442,11 @@ export default function AdminDashboard() {
     }
 
     if (!hasEnTitle && hasEnBody) {
-      errors.title =
-        'English article body given but English title is missing.';
+      errors.title = 'English article body given but English title is missing.';
     }
 
     if (!imageFile && !news.image) {
-      errors.image = 'Image is required.';
+      errors.image = 'Cover image is required.';
     } else if (imageFile && !ALLOWED_IMAGE_TYPES.includes(imageFile.type)) {
       errors.image = 'Unsupported image format. Use JPG, JPEG, PNG, or WEBP.';
     }
@@ -418,11 +455,7 @@ export default function AdminDashboard() {
       errors.category = 'Category is required.';
     }
 
-    return {
-      errors,
-      titleBn,
-      titleEn,
-    };
+    return { errors, titleBn, titleEn };
   };
 
   const handleSubmit = async (e) => {
@@ -436,6 +469,9 @@ export default function AdminDashboard() {
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setValidationError('Please fix the highlighted required fields.');
+      // Auto-switch composer tab to whichever language has an error
+      if (errors.descEn && !errors.descBn) setComposerLang('en');
+      else if (errors.descBn && !errors.descEn) setComposerLang('bn');
       return;
     }
 
@@ -451,7 +487,10 @@ export default function AdminDashboard() {
     );
     payload.append(
       'category',
-      JSON.stringify({ bn: news.catBn || 'সাধারণ', en: news.catEn || 'General' })
+      JSON.stringify({
+        bn: news.catBn || 'সাধারণ',
+        en: news.catEn || 'General',
+      })
     );
     payload.append('categories', JSON.stringify(news.categories || []));
     payload.append('secondaryImage', news.secondaryImage || '');
@@ -479,28 +518,32 @@ export default function AdminDashboard() {
       setIsPublishing(true);
       const res = await fetch(url, {
         method: editingId ? 'PUT' : 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
         body: payload,
       });
 
       if (res.ok) {
+        const wasEditing = Boolean(editingId);
         setEditingId(null);
         setNews(emptyForm);
         setImageFile(null);
         setValidationError(null);
         setFieldErrors({});
-        setPublishMsg({ type: 'success', text: 'Successfully Published' });
+        setPublishMsg({
+          type: 'success',
+          text: wasEditing
+            ? 'Article updated successfully.'
+            : 'Article published successfully.',
+        });
         setTimeout(() => setPublishMsg(null), 4000);
         fetchNews();
       } else if (res.status === 401 || res.status === 403) {
         handleUnauthorized();
       } else {
-        const errData = await res.json();
+        const errData = await res.json().catch(() => ({}));
         setPublishMsg({
           type: 'error',
-          text: errData.error || 'পাবলিশ করতে সমস্যা হয়েছে',
+          text: errData.error || 'পাবলিশ করতে সমস্যা হয়েছে।',
         });
       }
     } catch {
@@ -510,635 +553,1037 @@ export default function AdminDashboard() {
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto my-10 px-4 space-y-8 font-sans text-foreground">
-      <div className="flex justify-between items-center bg-card p-6 shadow-sm rounded-2xl border border-border">
-        <h1 className="text-2xl font-black text-foreground uppercase italic tracking-tighter">
-          Campus TV Admin
-        </h1>
-        <button
-          onClick={handleUnauthorized}
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2 rounded-full font-bold hover:bg-brandRed transition-all"
-        >
-          <LogOut size={18} /> Logout
-        </button>
-      </div>
+  const handleEditArticle = (item) => {
+    setEditingId(item._id);
+    setImageFile(null);
+    setValidationError(null);
+    setFieldErrors({});
+    setPublishMsg(null);
+    setConfirmDeleteId(null);
+    setNews({
+      titleBn: item.title?.bn || '',
+      titleEn: item.title?.en || '',
+      subtitleBn: item.subtitle?.bn || '',
+      subtitleEn: item.subtitle?.en || '',
+      descBn: item.description?.bn || '',
+      descEn: item.description?.en || '',
+      image: item.image || '',
+      secondaryImage: item.secondaryImage || '',
+      imageCaption: item.imageCaption || '',
+      reporterName: item.reporterName || '',
+      catEn: item.category?.en || 'Education',
+      catBn: item.category?.bn || 'শিক্ষা',
+      categories: item.categories || [],
+    });
+    setComposerLang(item.title?.bn ? 'bn' : 'en');
+    setMobileNewsView('compose');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-      <div className="flex gap-4 border-b border-border pb-2 overflow-x-auto">
+  const handleDeleteArticle = async (id) => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      handleUnauthorized();
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/news/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setConfirmDeleteId(null);
+        if (editingId === id) cancelEdit();
+        fetchNews();
+      } else if (res.status === 401 || res.status === 403) {
+        handleUnauthorized();
+      } else {
+        setPublishMsg({ type: 'error', text: 'ডিলিট করতে সমস্যা হয়েছে।' });
+      }
+    } catch {
+      setPublishMsg({ type: 'error', text: 'Network error while deleting.' });
+    }
+  };
+
+  const filteredNews = useMemo(() => {
+    const q = newsSearch.trim().toLowerCase();
+    return allNews.filter((item) => {
+      if (newsCategoryFilter) {
+        const inCats = (item.categories || []).includes(newsCategoryFilter);
+        const matchesPrimary =
+          (item.category?.en || '').toLowerCase() ===
+          newsCategoryFilter.toLowerCase();
+        if (!inCats && !matchesPrimary) return false;
+      }
+      if (!q) return true;
+      const hay = `${item.title?.bn || ''} ${item.title?.en || ''} ${item.reporterName || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [allNews, newsSearch, newsCategoryFilter]);
+
+  const bnReady = news.titleBn.trim() !== '' && !isRichEmpty(news.descBn);
+  const enReady = news.titleEn.trim() !== '' && !isRichEmpty(news.descEn);
+  const hasLiveStreamConfigured = Boolean(streamForm.primaryM3u8.trim());
+
+  const pwChecks = {
+    length: pwForm.newPassword.length >= 8,
+    match:
+      pwForm.newPassword.length > 0 &&
+      pwForm.newPassword === pwForm.confirmPassword,
+    different:
+      pwForm.newPassword.length > 0 &&
+      pwForm.newPassword !== pwForm.currentPassword,
+  };
+
+  const tabs = [
+    { id: 'news', label: 'Articles', icon: FileText },
+    { id: 'stream', label: 'Stream', icon: Radio },
+    { id: 'messages', label: 'Inbox', icon: Inbox, badge: unreadCount },
+    { id: 'security', label: 'Security', icon: KeyRound },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto py-2 sm:py-4 space-y-5 sm:space-y-6 font-sans text-foreground">
+      {/* Studio Top Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3 bg-card p-4 sm:p-5 rounded-2xl border border-border shadow-xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <img
+            src="/logo.png"
+            alt="Campus TV"
+            className="h-7 sm:h-8 w-auto object-contain shrink-0"
+          />
+          <div className="h-5 w-px bg-border hidden sm:block" />
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-foreground leading-tight truncate">
+              Editorial Studio
+            </h1>
+            <p className="text-[11px] sm:text-xs text-muted-foreground hidden sm:block">
+              Publish news, control live broadcast, and manage messages
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            to="/"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-border bg-muted/40 hover:bg-muted text-xs sm:text-sm font-semibold text-foreground transition-colors"
+          >
+            <ExternalLink size={14} />
+            <span className="hidden xs:inline sm:inline">View Site</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleUnauthorized}
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-border bg-card hover:border-brandRed hover:text-brandRed text-xs sm:text-sm font-semibold text-foreground active:scale-95 transition-all"
+          >
+            <LogOut size={14} />
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Compact Mobile-Friendly KPI Strip */}
+      <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
         <button
-          onClick={() => handleTabChange('news')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-t-xl font-bold transition-all ${
-            activeTab === 'news'
-              ? 'bg-brandRed text-white shadow-lg'
-              : 'bg-muted text-muted-foreground hover:bg-card'
-          }`}
+          type="button"
+          onClick={() => {
+            handleTabChange('news');
+            setMobileNewsView('manage');
+          }}
+          className="text-left bg-card border border-border hover:border-brandRed/40 rounded-xl p-3 sm:p-4 transition-colors"
         >
-          <FileText size={18} /> News Post
+          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
+            Published
+          </p>
+          <p className="text-xl sm:text-2xl font-bold text-foreground mt-0.5 tabular-nums">
+            {allNews.length}
+          </p>
         </button>
+
         <button
+          type="button"
           onClick={() => handleTabChange('stream')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-t-xl font-bold transition-all ${
-            activeTab === 'stream'
-              ? 'bg-brandRed text-white shadow-lg'
-              : 'bg-muted text-muted-foreground hover:bg-card'
-          }`}
+          className="text-left bg-card border border-border hover:border-brandRed/40 rounded-xl p-3 sm:p-4 transition-colors"
         >
-          <Radio size={18} /> Stream Control
-        </button>
-        <button
-          onClick={() => handleTabChange('security')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-t-xl font-bold transition-all ${
-            activeTab === 'security'
-              ? 'bg-brandRed text-white shadow-lg'
-              : 'bg-muted text-muted-foreground hover:bg-card'
-          }`}
-        >
-          <KeyRound size={18} /> Security
-        </button>
-        <button
-          onClick={() => handleTabChange('messages')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-t-xl font-bold transition-all ${
-            activeTab === 'messages'
-              ? 'bg-brandRed text-white shadow-lg'
-              : 'bg-muted text-muted-foreground hover:bg-card'
-          }`}
-        >
-          <Inbox size={18} /> Inbox
-          {unreadCount > 0 && (
+          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
+            Live Stream
+          </p>
+          <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5">
             <span
-              className={`flex items-center justify-center min-w-5 h-5 px-1 text-[11px] font-black rounded-full leading-none ${
-                activeTab === 'messages'
-                  ? 'bg-white text-brandRed'
-                  : 'bg-brandRed text-white'
+              className={`h-2 w-2 rounded-full shrink-0 ${
+                hasLiveStreamConfigured ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
+            <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+              {hasLiveStreamConfigured ? 'Configured' : 'Archive'}
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange('messages')}
+          className="text-left bg-card border border-border hover:border-brandRed/40 rounded-xl p-3 sm:p-4 transition-colors"
+        >
+          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
+            Unread Inbox
+          </p>
+          <p
+            className={`text-xl sm:text-2xl font-bold mt-0.5 tabular-nums ${
+              unreadCount > 0 ? 'text-brandRed' : 'text-foreground'
+            }`}
+          >
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </p>
+        </button>
+      </section>
+
+      {/* Modern Navigation Tabs */}
+      <nav
+        aria-label="Admin sections"
+        className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-border"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleTabChange(tab.id)}
+              className={`min-h-11 inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                active
+                  ? 'border-brandRed text-brandRed font-bold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground font-medium'
               }`}
             >
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </button>
-      </div>
+              <Icon size={16} />
+              <span>{tab.label}</span>
+              {tab.badge > 0 && (
+                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-bold rounded-full bg-brandRed text-white leading-none">
+                  {tab.badge > 99 ? '99+' : tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
 
+      {/* ── ARTICLES TAB ────────────────────────────────────────────────── */}
       {activeTab === 'news' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <div className="bg-card shadow-xl rounded-2xl border border-border overflow-hidden">
-              <div
-                className={`p-4 text-white flex items-center justify-between font-bold uppercase italic bg-brandBlack`}
-              >
-                <div className="flex items-center gap-2">
-                  {editingId ? <Edit3 size={20} /> : <Send size={20} />}
-                  <span>{editingId ? 'Edit Mode' : 'New News'}</span>
-                </div>
-                {editingId && (
-                  <button onClick={cancelEdit}>
-                    <XCircle size={20} />
-                  </button>
-                )}
-              </div>
+        <div className="space-y-4">
+          {/* Mobile Sub-View Switcher (Compose vs Manage) */}
+          <div className="lg:hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted border border-border">
+            <button
+              type="button"
+              onClick={() => setMobileNewsView('compose')}
+              className={`min-h-10 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors ${
+                mobileNewsView === 'compose'
+                  ? 'bg-card text-foreground shadow-xs'
+                  : 'text-muted-foreground'
+              }`}
+            >
+              {editingId ? <Edit3 size={14} /> : <Plus size={15} />}
+              <span>{editingId ? 'Edit Story' : 'Write Story'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileNewsView('manage')}
+              className={`min-h-10 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors ${
+                mobileNewsView === 'manage'
+                  ? 'bg-card text-foreground shadow-xs'
+                  : 'text-muted-foreground'
+              }`}
+            >
+              <FileText size={14} />
+              <span>Published ({allNews.length})</span>
+            </button>
+          </div>
 
-              <form
-                onSubmit={(e) => handleSubmit(e)}
-                noValidate
-                className="p-8 space-y-6"
-              >
-                <p className="text-xs text-muted-foreground bg-muted rounded-lg px-4 py-2 border border-border">
-                  বাংলায়, ইংরেজিতে, অথবা উভয় ভাষায় পাবলিশ করতে
-                  পারবেন।&nbsp;/&nbsp;You can publish in Bengali, English, or
-                  both.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="শিরোনাম (বাংলা)"
-                      className={`w-full border-b-2 bg-transparent text-foreground placeholder:text-muted-foreground p-3 outline-none font-bold text-lg ${
-                        fieldErrors.title
-                          ? 'border-red-500 focus:border-red-500'
-                          : 'border-border focus:border-brandRed'
-                      }`}
-                      value={news.titleBn}
-                      onChange={(e) => {
-                        clearFieldError('title');
-                        setNews({ ...news, titleBn: e.target.value });
-                      }}
-                    />
-                    <FieldError>{fieldErrors.title}</FieldError>
-                  </div>
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Headline (English) — optional"
-                      className={`w-full border-b-2 bg-transparent text-foreground placeholder:text-muted-foreground p-3 outline-none font-bold text-lg ${
-                        fieldErrors.title
-                          ? 'border-red-500 focus:border-red-500'
-                          : 'border-border focus:border-brandRed'
-                      }`}
-                      value={news.titleEn}
-                      onChange={(e) => {
-                        clearFieldError('title');
-                        setNews({ ...news, titleEn: e.target.value });
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <input
-                    type="text"
-                    placeholder="সাবটাইটেল (বাংলা)"
-                    className="w-full border-b-2 border-border bg-transparent text-foreground placeholder:text-muted-foreground p-3 outline-none focus:border-brandRed"
-                    value={news.subtitleBn}
-                    onChange={(e) =>
-                      setNews({ ...news, subtitleBn: e.target.value })
-                    }
-                  />
-                  <input
-                    type="text"
-                    placeholder="Subtitle (English)"
-                    className="w-full border-b-2 border-border bg-transparent text-foreground placeholder:text-muted-foreground p-3 outline-none focus:border-brandRed"
-                    value={news.subtitleEn}
-                    onChange={(e) =>
-                      setNews({ ...news, subtitleEn: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      className={`flex min-h-24 w-full cursor-pointer items-center gap-4 rounded-lg border-2 bg-background p-4 transition-colors focus-within:ring-2 focus-within:ring-brandRed/30 ${
-                        fieldErrors.image
-                          ? 'border-red-500'
-                          : imageFile
-                            ? 'border-green-500 bg-green-500/5'
-                            : 'border-border hover:border-brandRed'
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Composer Panel */}
+            <div
+              className={`lg:col-span-7 xl:col-span-8 ${
+                mobileNewsView === 'manage' ? 'hidden lg:block' : 'block'
+              }`}
+            >
+              <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+                {/* Composer Header */}
+                <div className="px-4 sm:px-6 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-muted/30">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                        editingId
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                          : 'bg-brandRed/10 text-brandRed'
                       }`}
                     >
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        aria-label="Upload news image"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0] || null;
-                          setImageFile(file);
-                          clearFieldError('image');
-                          if (file && !ALLOWED_IMAGE_TYPES.includes(file.type)) {
-                            setFieldErrors((prev) => ({
-                              ...prev,
-                              image:
-                                'Unsupported image format. Use JPG, JPEG, PNG, or WEBP.',
-                            }));
-                          }
-                        }}
-                      />
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                          imageFile
-                            ? 'bg-green-600 text-white'
-                            : 'bg-muted text-brandRed'
+                      {editingId ? <Edit3 size={16} /> : <Send size={16} />}
+                    </div>
+                    <div>
+                      <h2 className="text-sm sm:text-base font-bold text-foreground leading-tight">
+                        {editingId ? 'Editing Published Article' : 'New Article'}
+                      </h2>
+                      <p className="text-[11px] text-muted-foreground">
+                        Publish in Bengali, English, or both languages
+                      </p>
+                    </div>
+                  </div>
+
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={cancelEdit}
+                      className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors"
+                    >
+                      <X size={14} />
+                      <span>Cancel Edit</span>
+                    </button>
+                  )}
+                </div>
+
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="p-4 sm:p-6 space-y-5"
+                >
+                  {/* Bilingual Switcher */}
+                  <div className="flex items-center justify-between gap-2 pb-1">
+                    <div className="inline-flex items-center rounded-lg border border-border bg-muted/50 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setComposerLang('bn')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                          composerLang === 'bn'
+                            ? 'bg-card text-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
-                        {imageFile ? (
-                          <CheckCircle2 size={20} />
-                        ) : (
-                          <Upload size={20} />
+                        <span>বাংলা</span>
+                        {bnReady && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                            title="Bengali content ready"
+                          />
                         )}
-                      </span>
-                      <span className="min-w-0">
-                        <span
-                          className={`block truncate text-sm font-black ${
-                            imageFile ? 'text-green-600' : 'text-foreground'
-                          }`}
-                        >
-                          {imageFile ? imageFile.name : 'Upload Image'}
-                        </span>
-                        <span className="block text-xs font-semibold text-muted-foreground">
-                          JPG, PNG, WEBP supported
-                        </span>
-                      </span>
-                    </label>
-                    {news.image && !imageFile && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Existing image will be kept unless you choose a new file.
-                      </p>
-                    )}
-                    <FieldError>{fieldErrors.image}</FieldError>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Image Caption"
-                    className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                    value={news.imageCaption}
-                    onChange={(e) =>
-                      setNews({ ...news, imageCaption: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4">
-                  <input
-                    type="text"
-                    placeholder="Secondary Image URL (Optional - displayed in article body)"
-                    className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                    value={news.secondaryImage}
-                    onChange={(e) =>
-                      setNews({ ...news, secondaryImage: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-4">
-                  <input
-                    type="text"
-                    placeholder="প্রতিবেদকের নাম / Reporter Name"
-                    className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                    value={news.reporterName}
-                    onChange={(e) =>
-                      setNews({ ...news, reporterName: e.target.value })
-                    }
-                  />
-                </div>
-
-                {/* Primary Category Selector */}
-                <div
-                  className={`border-2 rounded-xl p-4 space-y-3 ${
-                    fieldErrors.category ? 'border-red-500' : 'border-border'
-                  }`}
-                >
-                  <p className="text-sm font-bold text-foreground">
-                    Primary Category (প্রধান বিভাগ)
-                  </p>
-                  <select
-                    className="w-full border-2 border-border bg-background text-foreground p-3 rounded-lg outline-none focus:border-brandRed font-semibold"
-                    value={news.catEn || 'Education'}
-                    onChange={(e) => {
-                      const selectedCat = e.target.value;
-                      const bnLabel = CATEGORY_LABELS[selectedCat]?.bn || '';
-                      setNews({
-                        ...news,
-                        catEn: selectedCat,
-                        catBn: bnLabel,
-                      });
-                      clearFieldError('category');
-                    }}
-                  >
-                    {CATEGORIES.map((cat) => (
-                      <option
-                        key={cat}
-                        value={cat}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setComposerLang('en')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                          composerLang === 'en'
+                            ? 'bg-card text-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
                       >
-                        {CATEGORY_LABELS[cat]?.bn || cat} / {cat}
-                      </option>
-                    ))}
-                  </select>
-                  <FieldError>{fieldErrors.category}</FieldError>
-                </div>
+                        <span>English</span>
+                        {enReady && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                            title="English content ready"
+                          />
+                        )}
+                      </button>
+                    </div>
 
-                {/* Categories multi-select */}
-                <div className="border-2 border-border rounded-xl p-4 space-y-2">
-                  <p className="text-sm font-bold text-foreground mb-3">
-                    Tags (ট্যাগ) - Select multiple categories
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    {CATEGORIES.map((cat) => {
-                      const checked = (news.categories || []).includes(cat);
-                      const label = CATEGORY_LABELS[cat]?.bn || cat;
-                      return (
+                    <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                      Switch tabs to edit the other language
+                    </span>
+                  </div>
+
+                  {/* Bengali Inputs (kept mounted so RichEditor preserves content) */}
+                  <div className={composerLang === 'bn' ? 'space-y-4' : 'hidden'}>
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        শিরোনাম (বাংলা)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="সংবাদের শিরোনাম লিখুন..."
+                        className={`${inputCls} font-bold text-base sm:text-lg ${
+                          fieldErrors.title ? 'border-red-500' : ''
+                        }`}
+                        value={news.titleBn}
+                        onChange={(e) => {
+                          clearFieldError('title');
+                          setNews({ ...news, titleBn: e.target.value });
+                        }}
+                      />
+                      <FieldError>{fieldErrors.title}</FieldError>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        সাবটাইটেল / সংক্ষিপ্ত সারসংক্ষেপ (ঐচ্ছিক)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="সংবাদের মূল সারসংক্ষেপ লিখুন..."
+                        className={inputCls}
+                        value={news.subtitleBn}
+                        onChange={(e) =>
+                          setNews({ ...news, subtitleBn: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        বিস্তারিত সংবাদ (বাংলা)
+                      </label>
+                      <RichEditor
+                        key={`bn-${editingId || 'new'}`}
+                        initialValue={news.descBn}
+                        onChange={(val) => {
+                          clearFieldError('description', 'descBn');
+                          setNews((prev) => ({ ...prev, descBn: val }));
+                        }}
+                        placeholder="বিস্তারিত বর্ণনা লিখুন..."
+                        invalid={
+                          !!fieldErrors.description || !!fieldErrors.descBn
+                        }
+                      />
+                      <FieldError>
+                        {fieldErrors.descBn || fieldErrors.description}
+                      </FieldError>
+                    </div>
+                  </div>
+
+                  {/* English Inputs (kept mounted so RichEditor preserves content) */}
+                  <div className={composerLang === 'en' ? 'space-y-4' : 'hidden'}>
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        Headline (English)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Write article headline..."
+                        className={`${inputCls} font-bold text-base sm:text-lg ${
+                          fieldErrors.title ? 'border-red-500' : ''
+                        }`}
+                        value={news.titleEn}
+                        onChange={(e) => {
+                          clearFieldError('title');
+                          setNews({ ...news, titleEn: e.target.value });
+                        }}
+                      />
+                      <FieldError>{fieldErrors.title}</FieldError>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        Standfirst / Subtitle (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Short editorial deck or summary..."
+                        className={inputCls}
+                        value={news.subtitleEn}
+                        onChange={(e) =>
+                          setNews({ ...news, subtitleEn: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                        Article Body (English)
+                      </label>
+                      <RichEditor
+                        key={`en-${editingId || 'new'}`}
+                        initialValue={news.descEn}
+                        onChange={(val) => {
+                          clearFieldError('description', 'descEn');
+                          setNews((prev) => ({ ...prev, descEn: val }));
+                        }}
+                        placeholder="Write article body in English..."
+                        invalid={
+                          !!fieldErrors.description || !!fieldErrors.descEn
+                        }
+                      />
+                      <FieldError>
+                        {fieldErrors.descEn || fieldErrors.description}
+                      </FieldError>
+                    </div>
+                  </div>
+
+                  {/* Media Section with Live Preview */}
+                  <div className="pt-4 border-t border-border space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <ImageIcon size={13} />
+                        <span>Cover Media</span>
+                      </h3>
+                      {imageFile && (
+                        <button
+                          type="button"
+                          onClick={() => setImageFile(null)}
+                          className="text-xs font-semibold text-brandRed hover:underline"
+                        >
+                          Remove selected file
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                      <div className="sm:col-span-6">
                         <label
-                          key={cat}
-                          className={`flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-full border-2 text-sm font-bold transition-all select-none ${
-                            checked
-                              ? 'bg-brandRed text-white border-brandRed'
-                              : 'bg-background text-foreground border-border hover:border-brandRed'
+                          className={`group relative flex flex-col items-center justify-center aspect-video w-full cursor-pointer rounded-xl border-2 border-dashed overflow-hidden transition-colors ${
+                            fieldErrors.image
+                              ? 'border-red-500 bg-red-500/5'
+                              : coverPreviewSrc
+                                ? 'border-border bg-muted'
+                                : 'border-border bg-muted/40 hover:border-brandRed hover:bg-muted/70'
                           }`}
                         >
                           <input
-                            type="checkbox"
+                            type="file"
+                            accept="image/*"
                             className="sr-only"
-                            checked={checked}
-                            onChange={() => {
-                              const current = news.categories || [];
-                              setNews({
-                                ...news,
-                                categories: checked
-                                  ? current.filter((c) => c !== cat)
-                                  : [...current, cat],
-                              });
+                            aria-label="Upload news image"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              setImageFile(file);
+                              clearFieldError('image');
+                              if (
+                                file &&
+                                !ALLOWED_IMAGE_TYPES.includes(file.type)
+                              ) {
+                                setFieldErrors((prev) => ({
+                                  ...prev,
+                                  image:
+                                    'Unsupported image format. Use JPG, JPEG, PNG, or WEBP.',
+                                }));
+                              }
                             }}
                           />
-                          {label}
+
+                          {coverPreviewSrc ? (
+                            <>
+                              <img
+                                src={coverPreviewSrc}
+                                alt="Cover preview"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs font-semibold">
+                                  <Upload size={13} />
+                                  Change Photo
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="p-4 text-center space-y-1.5">
+                              <div className="h-10 w-10 rounded-full bg-card border border-border flex items-center justify-center mx-auto text-brandRed">
+                                <Upload size={18} />
+                              </div>
+                              <p className="text-xs sm:text-sm font-semibold text-foreground">
+                                Tap to upload cover photo
+                              </p>
+                              <p className="text-[11px] text-muted-foreground">
+                                JPG, PNG, or WEBP (16:9 recommended)
+                              </p>
+                            </div>
+                          )}
                         </label>
-                      );
-                    })}
-                  </div>
-                </div>
+                        <FieldError>{fieldErrors.image}</FieldError>
+                      </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs font-bold uppercase text-muted-foreground mb-2">
-                      বিস্তারিত বর্ণনা (বাংলা)
-                    </p>
-                    <RichEditor
-                      key={`bn-${editingId || 'new'}`}
-                      initialValue={news.descBn}
-                      onChange={(val) => {
-                        clearFieldError('description', 'descBn');
-                        setNews((prev) => ({ ...prev, descBn: val }));
-                      }}
-                      placeholder="বিস্তারিত বর্ণনা লিখুন..."
-                      invalid={!!fieldErrors.description || !!fieldErrors.descBn}
-                    />
-                    <FieldError>
-                      {fieldErrors.descBn || fieldErrors.description}
-                    </FieldError>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase text-muted-foreground mb-2">
-                      Article Body (English)
-                    </p>
-                    <RichEditor
-                      key={`en-${editingId || 'new'}`}
-                      initialValue={news.descEn}
-                      onChange={(val) => {
-                        clearFieldError('description', 'descEn');
-                        setNews((prev) => ({ ...prev, descEn: val }));
-                      }}
-                      placeholder="Write article body in English..."
-                      invalid={!!fieldErrors.description || !!fieldErrors.descEn}
-                    />
-                    <FieldError>
-                      {fieldErrors.descEn || fieldErrors.description}
-                    </FieldError>
-                  </div>
-                </div>
+                      <div className="sm:col-span-6 space-y-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                            Photo Caption (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Photo credit or caption..."
+                            className={inputCls}
+                            value={news.imageCaption}
+                            onChange={(e) =>
+                              setNews({ ...news, imageCaption: e.target.value })
+                            }
+                          />
+                        </div>
 
-                {validationError && (
-                  <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl px-4 py-3 text-sm font-semibold">
-                    <AlertCircle
-                      size={16}
-                      className="mt-0.5 shrink-0"
-                    />
-                    {validationError}
-                  </div>
-                )}
-                {publishMsg && (
-                  <div
-                    className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold ${
-                      publishMsg.type === 'success'
-                        ? 'bg-green-500/10 border border-green-500/30 text-green-600'
-                        : 'bg-red-500/10 border border-red-500/30 text-red-500'
-                    }`}
-                  >
-                    {publishMsg.type === 'success' ? (
-                      <CheckCircle2
-                        size={16}
-                        className="shrink-0"
-                      />
-                    ) : (
-                      <AlertCircle
-                        size={16}
-                        className="shrink-0"
-                      />
-                    )}
-                    {publishMsg.text}
-                  </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={isPublishing}
-                  className={`w-full p-4 font-black rounded-xl text-white transition-all uppercase shadow-xl flex items-center justify-center gap-2 bg-brandBlack hover:bg-brandRed disabled:cursor-not-allowed disabled:opacity-70`}
-                >
-                  {isPublishing && (
-                    <Loader2
-                      size={18}
-                      className="animate-spin"
-                    />
-                  )}
-                  {isPublishing
-                    ? 'Publishing...'
-                    : editingId
-                      ? 'Update Post'
-                      : 'Publish News'}
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <div className="bg-card rounded-2xl shadow-lg border border-border overflow-hidden h-200 flex flex-col">
-            <div className="bg-muted p-4 border-b border-border font-black text-xs uppercase text-muted-foreground">
-              Manage Content
-            </div>
-            <div className="overflow-y-auto p-4 space-y-4 flex-1">
-              {allNews.map((item) => (
-                <div
-                  key={item._id}
-                  className="flex items-center gap-3 border-b border-border pb-3 group hover:bg-muted p-2 rounded-lg transition-all"
-                >
-                  <img
-                    src={item.image || 'https://via.placeholder.com/150'}
-                    className="w-14 h-14 object-cover rounded-lg shadow-sm bg-muted"
-                    alt=""
-                    onError={(e) => {
-                      e.target.src = 'https://via.placeholder.com/150';
-                    }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-black truncate uppercase text-foreground leading-none mb-1">
-                      {item.title?.bn || 'No Title'}
-                    </p>
-                    <div className="flex gap-2">
-                      {
-                        <span className="text-[8px] bg-muted text-muted-foreground px-1 rounded font-bold uppercase">
-                          News
-                        </span>
-                      }
-                      <span className="text-[8px] text-gray-400 font-bold uppercase">
-                        {item.category?.bn}
-                      </span>
+                        <div>
+                          <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                            Secondary Image URL (Optional)
+                          </label>
+                          <input
+                            type="url"
+                            placeholder="https://..."
+                            className={inputCls}
+                            value={news.secondaryImage}
+                            onChange={(e) =>
+                              setNews({
+                                ...news,
+                                secondaryImage: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex gap-1 shrink-0">
-                    <button
-                      onClick={() => {
-                        setEditingId(item._id);
-                        setImageFile(null);
-                        setValidationError(null);
-                        setFieldErrors({});
-                        setPublishMsg(null);
-                        setNews({
-                          titleBn: item.title.bn,
-                          titleEn: item.title.en,
-                          subtitleBn: item.subtitle?.bn || '',
-                          subtitleEn: item.subtitle?.en || '',
-                          descBn: item.description.bn,
-                          descEn: item.description.en,
-                          image: item.image,
-                          secondaryImage: item.secondaryImage || '',
-                          imageCaption: item.imageCaption || '',
-                          reporterName: item.reporterName || '',
-                          catEn: item.category?.en,
-                          catBn: item.category?.bn,
-                          categories: item.categories || [],
-                        });
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-blue-500 p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-full border border-blue-100 min-h-9 min-w-9 flex items-center justify-center"
-                      aria-label="Edit news"
-                    >
-                      <Edit3 size={14} />
-                    </button>
-                    <button
-                      onClick={async () => {
-                        if (window.confirm('আপনি কি এটি ডিলিট করতে চান?')) {
-                          const token = localStorage.getItem('adminToken');
-                          if (!token) {
-                            handleUnauthorized();
-                            return;
+
+                  {/* Metadata: Reporter, Primary Category, Tags */}
+                  <div className="pt-4 border-t border-border space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                          Reporter Name / প্রতিবেদক
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Campus TV Desk"
+                          className={inputCls}
+                          value={news.reporterName}
+                          onChange={(e) =>
+                            setNews({ ...news, reporterName: e.target.value })
                           }
-                          const res = await fetch(
-                            `${API_BASE}/api/news/${item._id}`,
-                            {
-                              method: 'DELETE',
-                              headers: { Authorization: `Bearer ${token}` },
-                            }
-                          );
-                          if (res.ok) {
-                            fetchNews();
-                          } else if (res.status === 401 || res.status === 403) {
-                            handleUnauthorized();
-                          } else {
-                            setPublishMsg({
-                              type: 'error',
-                              text: 'ডিলিট করতে সমস্যা হয়েছে',
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                          Primary Category / প্রধান বিভাগ
+                        </label>
+                        <select
+                          className={`${inputCls} font-medium ${
+                            fieldErrors.category ? 'border-red-500' : ''
+                          }`}
+                          value={news.catEn || 'Education'}
+                          onChange={(e) => {
+                            const selectedCat = e.target.value;
+                            const bnLabel =
+                              CATEGORY_LABELS[selectedCat]?.bn || '';
+                            setNews({
+                              ...news,
+                              catEn: selectedCat,
+                              catBn: bnLabel,
                             });
-                          }
-                        }
-                      }}
-                      className="text-brandRed p-2 hover:bg-red-50 rounded-full border border-red-100 min-h-9 min-w-9 flex items-center justify-center"
-                      aria-label="Delete news"
+                            clearFieldError('category');
+                          }}
+                        >
+                          {CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {CATEGORY_LABELS[cat]?.bn || cat} / {cat}
+                            </option>
+                          ))}
+                        </select>
+                        <FieldError>{fieldErrors.category}</FieldError>
+                      </div>
+                    </div>
+
+                    {/* Multi-select Topic Tags */}
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground mb-2">
+                        Topic Tags / ট্যাগসমূহ (tap to toggle)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {CATEGORIES.map((cat) => {
+                          const checked = (news.categories || []).includes(cat);
+                          const label = CATEGORY_LABELS[cat]?.bn || cat;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => {
+                                const current = news.categories || [];
+                                setNews({
+                                  ...news,
+                                  categories: checked
+                                    ? current.filter((c) => c !== cat)
+                                    : [...current, cat],
+                                });
+                              }}
+                              className={`h-8 px-3 rounded-full border text-xs font-semibold transition-all active:scale-95 ${
+                                checked
+                                  ? 'bg-brandRed text-white border-brandRed shadow-xs'
+                                  : 'bg-muted/40 text-foreground border-border hover:border-brandRed'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Validation & Status Banners */}
+                  {validationError && (
+                    <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium">
+                      <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                      <span>{validationError}</span>
+                    </div>
+                  )}
+
+                  {publishMsg && (
+                    <div
+                      className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium ${
+                        publishMsg.type === 'success'
+                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400'
+                      }`}
                     >
-                      <Trash2 size={14} />
+                      {publishMsg.type === 'success' ? (
+                        <CheckCircle2 size={16} className="shrink-0" />
+                      ) : (
+                        <AlertCircle size={16} className="shrink-0" />
+                      )}
+                      <span>{publishMsg.text}</span>
+                    </div>
+                  )}
+
+                  {/* Submit Action */}
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button
+                      type="submit"
+                      disabled={isPublishing}
+                      className="min-h-11 flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brandRed hover:bg-red-700 active:scale-[0.99] text-white font-bold text-sm shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isPublishing ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : editingId ? (
+                        <CheckCircle2 size={16} />
+                      ) : (
+                        <Send size={15} />
+                      )}
+                      <span>
+                        {isPublishing
+                          ? 'Publishing...'
+                          : editingId
+                            ? 'Save Changes'
+                            : 'Publish Article'}
+                      </span>
                     </button>
+
+                    {editingId && (
+                      <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="min-h-11 px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-sm transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            {/* Manage Content Rail */}
+            <div
+              className={`lg:col-span-5 xl:col-span-4 ${
+                mobileNewsView === 'compose' ? 'hidden lg:block' : 'block'
+              }`}
+            >
+              <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden flex flex-col lg:max-h-[880px]">
+                <div className="p-4 border-b border-border bg-muted/30 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-foreground">
+                      Published Articles ({filteredNews.length})
+                    </h2>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Search
+                        size={14}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                      />
+                      <input
+                        type="text"
+                        value={newsSearch}
+                        onChange={(e) => setNewsSearch(e.target.value)}
+                        placeholder="Search articles..."
+                        className="w-full rounded-lg border border-border bg-background pl-8 pr-3 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brandRed"
+                      />
+                    </div>
+                    <select
+                      value={newsCategoryFilter}
+                      onChange={(e) => setNewsCategoryFilter(e.target.value)}
+                      aria-label="Filter by category"
+                      className="rounded-lg border border-border bg-background px-2.5 py-2 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-brandRed"
+                    >
+                      <option value="">All</option>
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {CATEGORY_LABELS[c]?.en || c}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
-              ))}
+
+                <div className="overflow-y-auto divide-y divide-border flex-1 custom-scrollbar">
+                  {filteredNews.length === 0 ? (
+                    <div className="p-10 text-center text-xs text-muted-foreground">
+                      No articles match your filter.
+                    </div>
+                  ) : (
+                    filteredNews.map((item) => {
+                      const isEditingThis = editingId === item._id;
+                      const isConfirming = confirmDeleteId === item._id;
+                      const displayTitle =
+                        item.title?.bn || item.title?.en || 'Untitled';
+                      const catLabel = getCategoryLabel(item.category, 'bn');
+
+                      return (
+                        <div
+                          key={item._id}
+                          className={`p-3.5 transition-colors ${
+                            isEditingThis
+                              ? 'bg-amber-500/10'
+                              : 'hover:bg-muted/40'
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <img
+                              src={item.image || '/logo.png'}
+                              className="w-20 aspect-16/10 object-cover rounded-lg bg-muted border border-border/50 shrink-0"
+                              alt=""
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.src = '/logo.png';
+                              }}
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug">
+                                {displayTitle}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground mt-1">
+                                {catLabel && (
+                                  <span className="font-semibold text-brandRed">
+                                    {catLabel}
+                                  </span>
+                                )}
+                                {catLabel && item.createdAt && (
+                                  <span className="opacity-50">·</span>
+                                )}
+                                {item.createdAt && (
+                                  <span>{formatDate(item.createdAt, 'en')}</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Row Actions */}
+                          <div className="mt-2.5 flex items-center justify-end gap-1.5">
+                            {isConfirming ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteArticle(item._id)}
+                                  className="h-8 px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors"
+                                >
+                                  Confirm Delete
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="h-8 px-2.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <Link
+                                  to={`/news/${item._id}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  title="View live article"
+                                  className="h-8 px-2.5 inline-flex items-center gap-1 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                >
+                                  <ExternalLink size={12} />
+                                  <span>View</span>
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditArticle(item)}
+                                  className="h-8 px-2.5 inline-flex items-center gap-1 rounded-lg border border-border bg-card hover:border-blue-500/40 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold text-foreground transition-colors"
+                                >
+                                  <Edit3 size={12} />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(item._id)}
+                                  aria-label="Delete article"
+                                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-border bg-card hover:border-red-500/40 hover:text-red-500 text-muted-foreground transition-colors"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
+      {/* ── STREAM CONTROL TAB ──────────────────────────────────────────── */}
       {activeTab === 'stream' && (
         <div className="max-w-2xl mx-auto">
-          <div className="bg-card shadow-xl rounded-2xl border border-border overflow-hidden">
-            <div className="p-4 text-white flex items-center gap-2 font-bold uppercase italic bg-brandBlack">
-              <Radio size={20} />
-              <span>Stream Control</span>
+          <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-border bg-muted/30 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-xl bg-brandRed/10 text-brandRed flex items-center justify-center">
+                  <Radio size={18} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">
+                    Live Stream Control
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Configure HLS (.m3u8) stream sources for /live and homepage
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to="/live"
+                target="_blank"
+                rel="noreferrer"
+                className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg border border-border bg-card hover:border-brandRed hover:text-brandRed text-xs font-semibold transition-colors"
+              >
+                <ExternalLink size={13} />
+                <span>Preview /live</span>
+              </Link>
             </div>
 
             <form
               onSubmit={handleSaveStreamSettings}
-              className="p-8 space-y-6"
+              className="p-5 sm:p-6 space-y-5"
             >
-              {/* Primary M3U8 */}
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase text-foreground tracking-wide">
-                  Primary M3U8 URL <span className="text-brandRed">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    placeholder="https://example.com/stream.m3u8"
-                    className="flex-1 border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed font-mono text-sm"
-                    value={streamForm.primaryM3u8}
-                    onChange={(e) => {
-                      setStreamForm((f) => ({
-                        ...f,
-                        primaryM3u8: e.target.value,
-                      }));
-                    }}
-                    required
-                  />
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-foreground">
+                    Primary M3U8 URL <span className="text-brandRed">*</span>
+                  </label>
+                  {streamForm.primaryM3u8 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setStreamForm((f) => ({ ...f, primaryM3u8: '' }))
+                      }
+                      className="text-[11px] font-semibold text-muted-foreground hover:text-brandRed"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
+                <input
+                  type="url"
+                  placeholder="https://example.com/stream.m3u8"
+                  className={`${inputCls} font-mono`}
+                  value={streamForm.primaryM3u8}
+                  onChange={(e) =>
+                    setStreamForm((f) => ({ ...f, primaryM3u8: e.target.value }))
+                  }
+                  required
+                />
               </div>
 
-              {/* Backup M3U8 */}
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase text-foreground tracking-wide">
-                  Backup M3U8 URL{' '}
-                  <span className="text-muted-foreground text-xs normal-case">
-                    (optional)
-                  </span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    placeholder="https://example.com/backup.m3u8"
-                    className="flex-1 border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed font-mono text-sm"
-                    value={streamForm.backupM3u8}
-                    onChange={(e) => {
-                      setStreamForm((f) => ({
-                        ...f,
-                        backupM3u8: e.target.value,
-                      }));
-                    }}
-                  />
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-foreground">
+                    Backup M3U8 URL{' '}
+                    <span className="font-normal text-muted-foreground">
+                      (optional)
+                    </span>
+                  </label>
+                  {streamForm.backupM3u8 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setStreamForm((f) => ({ ...f, backupM3u8: '' }))
+                      }
+                      className="text-[11px] font-semibold text-muted-foreground hover:text-brandRed"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
+                <input
+                  type="url"
+                  placeholder="https://example.com/backup.m3u8"
+                  className={`${inputCls} font-mono`}
+                  value={streamForm.backupM3u8}
+                  onChange={(e) =>
+                    setStreamForm((f) => ({ ...f, backupM3u8: e.target.value }))
+                  }
+                />
               </div>
 
-              {/* Playback priority note */}
-              <div className="rounded-lg bg-muted border border-border p-4 text-xs text-muted-foreground space-y-1">
-                <p className="font-black uppercase text-foreground text-[11px] mb-2">
-                  Playback Priority
+              <div className="rounded-xl bg-muted/50 border border-border p-4 text-xs text-muted-foreground space-y-1.5">
+                <p className="font-bold text-foreground text-xs mb-1">
+                  Automatic Failover Order
                 </p>
-                <p>1 · Primary M3U8 — attempted first</p>
-                <p>
-                  2 · Backup M3U8 — used if primary fails (requires backup URL)
-                </p>
-                <p>3 · Video Archive — shown if both streams fail</p>
+                <p>1. Primary M3U8 — attempted first</p>
+                <p>2. Backup M3U8 — used automatically if primary fails</p>
+                <p>3. YouTube Archive — shown if both live streams are offline</p>
               </div>
 
-              {/* Status message */}
               {streamMsg && (
                 <div
-                  className={`flex items-center gap-2 p-3 rounded-lg text-sm font-semibold ${
+                  className={`flex items-center gap-2 p-3 rounded-xl text-xs sm:text-sm font-medium ${
                     streamMsg.type === 'success'
-                      ? 'bg-green-500/10 text-green-500 border border-green-500/30'
-                      : 'bg-red-500/10 text-red-400 border border-red-500/30'
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                      : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30'
                   }`}
                 >
                   {streamMsg.type === 'success' ? (
-                    <CheckCircle2 size={16} />
+                    <CheckCircle2 size={16} className="shrink-0" />
                   ) : (
-                    <AlertCircle size={16} />
+                    <AlertCircle size={16} className="shrink-0" />
                   )}
-                  {streamMsg.text}
+                  <span>{streamMsg.text}</span>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={streamSaving}
-                className="w-full p-4 font-black rounded-xl text-white transition-all uppercase shadow-xl flex items-center justify-center gap-2 bg-brandBlack hover:bg-brandRed disabled:opacity-60"
+                className="min-h-11 w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brandRed hover:bg-red-700 active:scale-[0.99] text-white font-bold text-sm shadow-xs transition-all disabled:opacity-60"
               >
-                {streamSaving ? <Loader size="sm" /> : <Radio size={18} />}
-                Save Stream Settings
+                {streamSaving ? <Loader size="sm" /> : <Radio size={16} />}
+                <span>Save Stream Settings</span>
               </button>
             </form>
           </div>
         </div>
       )}
 
+      {/* ── INBOX TAB ───────────────────────────────────────────────────── */}
       {activeTab === 'messages' && (
         <AdminMessages onUnreadRefresh={fetchUnreadCount} />
       )}
 
+      {/* ── SECURITY TAB ────────────────────────────────────────────────── */}
       {activeTab === 'security' && (
         <div className="max-w-lg mx-auto">
-          <div className="bg-card shadow-xl rounded-2xl border border-border overflow-hidden">
-            <div className="p-4 text-white flex items-center gap-2 font-bold uppercase italic bg-brandBlack">
-              <KeyRound size={20} />
-              <span>Change Password</span>
+          <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-border bg-muted/30 flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-brandRed/10 text-brandRed flex items-center justify-center">
+                <KeyRound size={18} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-foreground">
+                  Account Security
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Update the administrator login password
+                </p>
+              </div>
             </div>
 
             <form
@@ -1146,8 +1591,7 @@ export default function AdminDashboard() {
                 e.preventDefault();
                 setPwMsg(null);
 
-                const { currentPassword, newPassword, confirmPassword } =
-                  pwForm;
+                const { currentPassword, newPassword, confirmPassword } = pwForm;
 
                 if (!currentPassword || !newPassword || !confirmPassword) {
                   setPwMsg({
@@ -1203,13 +1647,13 @@ export default function AdminDashboard() {
                   try {
                     data = await res.json();
                   } catch {
-                    // non-JSON body (e.g. HTML error page)
+                    // non-JSON body
                   }
 
                   if (res.ok) {
                     setPwMsg({
                       type: 'success',
-                      text: 'Password updated successfully!',
+                      text: 'Password updated successfully.',
                     });
                     setPwForm({
                       currentPassword: '',
@@ -1229,92 +1673,157 @@ export default function AdminDashboard() {
                   setPwSubmitting(false);
                 }
               }}
-              className="p-8 space-y-6"
+              className="p-5 sm:p-6 space-y-4"
             >
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase text-foreground tracking-wide">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1.5">
                   Current Password
                 </label>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Enter current password"
-                  className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                  value={pwForm.currentPassword}
-                  onChange={(e) =>
-                    setPwForm((f) => ({
-                      ...f,
-                      currentPassword: e.target.value,
-                    }))
-                  }
-                  required
-                />
+                <div className="relative">
+                  <input
+                    type={showPw.current ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Enter current password"
+                    className={`${inputCls} pr-10`}
+                    value={pwForm.currentPassword}
+                    onChange={(e) =>
+                      setPwForm((f) => ({
+                        ...f,
+                        currentPassword: e.target.value,
+                      }))
+                    }
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPw((s) => ({ ...s, current: !s.current }))
+                    }
+                    aria-label="Toggle current password visibility"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground"
+                  >
+                    {showPw.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase text-foreground tracking-wide">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1.5">
                   New Password
-                  <span className="ml-2 text-xs font-normal normal-case text-muted-foreground">
-                    (min 8 characters)
-                  </span>
                 </label>
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Enter new password"
-                  className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                  value={pwForm.newPassword}
-                  onChange={(e) =>
-                    setPwForm((f) => ({ ...f, newPassword: e.target.value }))
-                  }
-                  required
-                />
+                <div className="relative">
+                  <input
+                    type={showPw.next ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Minimum 8 characters"
+                    className={`${inputCls} pr-10`}
+                    value={pwForm.newPassword}
+                    onChange={(e) =>
+                      setPwForm((f) => ({ ...f, newPassword: e.target.value }))
+                    }
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((s) => ({ ...s, next: !s.next }))}
+                    aria-label="Toggle new password visibility"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground"
+                  >
+                    {showPw.next ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase text-foreground tracking-wide">
+              <div>
+                <label className="block text-xs font-bold text-foreground mb-1.5">
                   Confirm New Password
                 </label>
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Repeat new password"
-                  className="w-full border-2 border-border bg-background text-foreground placeholder:text-muted-foreground p-3 rounded-lg outline-none focus:border-brandRed"
-                  value={pwForm.confirmPassword}
-                  onChange={(e) =>
-                    setPwForm((f) => ({
-                      ...f,
-                      confirmPassword: e.target.value,
-                    }))
-                  }
-                  required
-                />
+                <div className="relative">
+                  <input
+                    type={showPw.confirm ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Repeat new password"
+                    className={`${inputCls} pr-10`}
+                    value={pwForm.confirmPassword}
+                    onChange={(e) =>
+                      setPwForm((f) => ({
+                        ...f,
+                        confirmPassword: e.target.value,
+                      }))
+                    }
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPw((s) => ({ ...s, confirm: !s.confirm }))
+                    }
+                    aria-label="Toggle confirm password visibility"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-foreground"
+                  >
+                    {showPw.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Live Requirements Checklist */}
+              <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-xs space-y-1.5">
+                <p
+                  className={`flex items-center gap-2 ${
+                    pwChecks.length
+                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  <CheckCircle2 size={13} />
+                  <span>At least 8 characters</span>
+                </p>
+                <p
+                  className={`flex items-center gap-2 ${
+                    pwChecks.match
+                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  <CheckCircle2 size={13} />
+                  <span>Matches confirmation password</span>
+                </p>
+                <p
+                  className={`flex items-center gap-2 ${
+                    pwChecks.different
+                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                      : 'text-muted-foreground'
+                  }`}
+                >
+                  <CheckCircle2 size={13} />
+                  <span>Different from current password</span>
+                </p>
               </div>
 
               {pwMsg && (
                 <div
-                  className={`flex items-center gap-2 p-3 rounded-lg text-sm font-semibold ${
+                  className={`flex items-center gap-2 p-3 rounded-xl text-xs sm:text-sm font-medium ${
                     pwMsg.type === 'success'
-                      ? 'bg-green-500/10 text-green-500 border border-green-500/30'
-                      : 'bg-red-500/10 text-red-400 border border-red-500/30'
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                      : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30'
                   }`}
                 >
                   {pwMsg.type === 'success' ? (
-                    <CheckCircle2 size={16} />
+                    <CheckCircle2 size={16} className="shrink-0" />
                   ) : (
-                    <AlertCircle size={16} />
+                    <AlertCircle size={16} className="shrink-0" />
                   )}
-                  {pwMsg.text}
+                  <span>{pwMsg.text}</span>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={pwSubmitting}
-                className="w-full p-4 font-black rounded-xl text-white transition-all uppercase shadow-xl flex items-center justify-center gap-2 bg-brandBlack hover:bg-brandRed disabled:opacity-60"
+                className="min-h-11 w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brandRed hover:bg-red-700 active:scale-[0.99] text-white font-bold text-sm shadow-xs transition-all disabled:opacity-60"
               >
-                {pwSubmitting ? <Loader size="sm" /> : <KeyRound size={18} />}
-                Update Password
+                {pwSubmitting ? <Loader size="sm" /> : <KeyRound size={16} />}
+                <span>Update Password</span>
               </button>
             </form>
           </div>
