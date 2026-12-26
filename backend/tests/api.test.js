@@ -19,7 +19,7 @@ test('Environment validation check', () => {
   assert.ok(Array.isArray(result.missing));
 });
 
-test('Production requires a JWT secret of at least 32 characters', () => {
+test('Production warns on short JWT secret without blocking startup', () => {
   const originalNodeEnv = process.env.NODE_ENV;
   const originalJwtSecret = process.env.JWT_SECRET;
   const originalMongoUri = process.env.MONGO_URI;
@@ -29,9 +29,17 @@ test('Production requires a JWT secret of at least 32 characters', () => {
   process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/campus_tv_test';
 
   try {
-    assert.throws(() => validateEnv(), /JWT_SECRET must be at least 32 characters/);
+    const shortResult = validateEnv();
+    assert.equal(shortResult.valid, true);
+    assert.ok(shortResult.warnings.some((w) => /JWT_SECRET is shorter than 32 characters/.test(w)));
+
     process.env.JWT_SECRET = 'a'.repeat(32);
-    assert.equal(validateEnv().valid, true);
+    const strongResult = validateEnv();
+    assert.equal(strongResult.valid, true);
+    assert.equal(
+      strongResult.warnings.some((w) => /JWT_SECRET is shorter than 32 characters/.test(w)),
+      false
+    );
   } finally {
     if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = originalNodeEnv;

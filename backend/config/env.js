@@ -17,12 +17,9 @@ function validateEnv() {
   if (!process.env.JWT_SECRET) {
     missing.push('JWT_SECRET (Secret key for JWT admin authentication)');
   } else if (process.env.JWT_SECRET.length < 32) {
-    const message = 'JWT_SECRET must be at least 32 characters in production.';
-    if (isProduction) {
-      errors.push(message);
-    } else {
-      warnings.push(`${message} Use a randomly generated secret.`);
-    }
+    warnings.push(
+      'JWT_SECRET is shorter than 32 characters. Consider rotating to a 32+ character random secret in production.'
+    );
   }
 
   // Recommended for seeding and YouTube
