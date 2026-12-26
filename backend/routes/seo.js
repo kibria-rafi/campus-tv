@@ -4,7 +4,7 @@ const express = require('express');
 const router = express.Router();
 const { News } = require('../models/News');
 
-const SITE_URL = (process.env.FRONTEND_URL || 'https://campustv.ac').replace(
+const SITE_URL = (process.env.SITE_URL || 'https://campustv.ac').replace(
   /\/+$/,
   ''
 );
